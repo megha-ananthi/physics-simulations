@@ -232,6 +232,7 @@
         .predict .btn { font-size: 1.05rem; padding: 0.8rem; }
         .result { left: 50%; top: 18%; transform: translateX(-50%); padding: 0.8rem 1.3rem; font-family: var(--font-h); font-size: 1.25rem; display: none; text-align: center; max-width: calc(100% - 28px); }
         .result.show { display: block; animation: pop 0.3s ease; }
+        .stage.hand-view .lbl.small { display: none; }
         .angle-card { display: none; }
         .angle-mode .angle-card { display: block; }
         .angle-mode .swing-only { opacity: 0.45; pointer-events: none; }
@@ -973,9 +974,20 @@
             top: { pos: [0, 11.5, 0.02], tgt: [0, 1.5, 0] },
             hand: { pos: [8.6, 7.0, 8.4], tgt: [2.2, 3.7, 1.4] },
         };
-        let camTween = null;
+        let camTween = null, currentView = '3d';
+        // Hand view: a fixed front-left camera along the diagonal of the default finger triad (B up, I towards you,
+        // F left), framing the hand together with the rod. The camera stays put and the hand turns, like a real hand.
+        function handView() {
+            const d = new THREE.Vector3(-1, 1, 1).normalize();
+            const rodC = state.mode === 'swing' ? new THREE.Vector3(0, ROD_Y, 0) : A_C.clone();
+            const tgt = HAND_POS[state.mode].clone().lerp(rodC, 0.4);
+            return { pos: tgt.clone().addScaledVector(d, 10.5).toArray(), tgt: tgt.toArray() };
+        }
+        controls.addEventListener('start', () => { currentView = null; stageEl.classList.remove('hand-view'); });
         function goView(name) {
-            const v = VIEWS[name]; if (!v) return;
+            const v = name === 'hand' ? handView() : VIEWS[name]; if (!v) return;
+            currentView = name;
+            stageEl.classList.toggle('hand-view', name === 'hand');
             if (name === 'hand' && !state.showHand) setShow('hand', true);
             camTween = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...v.pos), t1: new THREE.Vector3(...v.tgt) };
             const btn = name === 'front3' ? '3d' : name;
