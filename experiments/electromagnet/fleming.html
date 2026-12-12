@@ -91,7 +91,7 @@
         .view-btn.on { background: var(--accent); color: #fff; }
         .hud-hint { right: 14px; bottom: 16px; font-size: 0.78rem; font-weight: 700; color: var(--muted); pointer-events: none; text-align: right; }
 
-        .hud-guide { left: 50%; bottom: 70px; transform: translateX(-50%); width: min(700px, calc(100% - 28px)); padding: 1rem 1.2rem; display: none; }
+        .hud-guide { left: 50%; transform: translateX(-50%); width: min(700px, calc(100% - 28px)); padding: 1rem 1.2rem; display: none; }
         .hud-guide.show { display: block; animation: rise 0.35s ease; }
         .stage.guide-on .hud-formula { top: 84px; bottom: auto; }
         .stage.guide-on .hud-hint { display: none; }
@@ -181,6 +181,30 @@
         .score { text-align: center; font-family: var(--font-h); font-size: 1.2rem; margin-top: 1rem; }
         .page-footer { text-align: center; padding: 2rem 1rem 2.4rem; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
 
+        /* ---------- Present mode: big stage, a dock of big buttons, no side panel ---------- */
+        .mode-btn { flex: none; border: 1px solid var(--line); background: var(--panel-soft); border-radius: 999px; padding: 0.45rem 0.9rem; font-weight: 900; font-size: 0.85rem; cursor: pointer; }
+        .mode-btn:hover { border-color: var(--accent); }
+        .dock { left: 50%; bottom: 14px; transform: translateX(-50%); display: none; gap: 0.45rem; padding: 0.45rem; }
+        body.present .dock { display: flex; }
+        .dock button { border: 1px solid var(--line); background: var(--panel-soft); border-radius: 13px; padding: 0.7rem 1rem; font-weight: 900; font-size: 0.98rem; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .dock button:hover { border-color: var(--accent); }
+        .dock button.on { background: #2EA44F; border-color: #2EA44F; color: #fff; box-shadow: 0 4px 14px rgba(46,164,79,0.35); }
+        .dock button.pick { background: var(--accent-soft); border-color: var(--accent); }
+        .dock button.tour { background: var(--accent); border-color: var(--accent); color: #fff; }
+        body.present .lab { grid-template-columns: 1fr; }
+        body.present .side { display: none; }
+        body.present .hud-hint, body.present .lbl.small { display: none !important; }
+        body.present .stage.guide-on .dock { display: none; }
+        body.present .hud-guide { bottom: 74px; }
+        body:not(.present) .hud-guide { bottom: 70px; }
+        @media (max-width: 980px) { body.present .lab { height: auto; } }
+        @media (max-width: 640px) {
+            .mode-btn { padding: 0.4rem 0.6rem; font-size: 0.75rem; }
+            .dock { left: 8px; right: 8px; transform: none; overflow-x: auto; bottom: 8px; }
+            .dock button { padding: 0.55rem 0.7rem; font-size: 0.82rem; }
+            body.present .hud-views { display: none; }
+            body.present .hud-formula { bottom: 64px; }
+        }
         @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
         @media (max-width: 980px) {
@@ -232,7 +256,24 @@
         .predict .btn { font-size: 1.05rem; padding: 0.8rem; }
         .result { left: 50%; top: 18%; transform: translateX(-50%); padding: 0.8rem 1.3rem; font-family: var(--font-h); font-size: 1.25rem; display: none; text-align: center; max-width: calc(100% - 28px); }
         .result.show { display: block; animation: pop 0.3s ease; }
-        .stage.hand-view .lbl.small { display: none; }
+        /* hand card: header + legend are glass, the middle is a hole the WebGL inset view is drawn into */
+        .hand-card { right: 14px; bottom: 46px; width: 300px; display: none; flex-direction: column; filter: drop-shadow(0 8px 20px rgba(30,45,100,0.16)); }
+        .hand-card.show { display: flex; }
+        .hand-card.big { width: min(560px, 52%); }
+        .hc-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.6rem 0.45rem 0.85rem;
+                   background: var(--hud); border: 1px solid var(--line); border-bottom: none; border-radius: 16px 16px 0 0; font-family: var(--font-h); font-size: 1rem; }
+        .hc-head button { border: none; background: var(--panel-soft); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: 900; font-size: 0.95rem; margin-left: 0.2rem; }
+        .hc-head button:hover { background: var(--accent-soft); }
+        .hc-view { position: relative; height: 250px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+        .hand-card.big .hc-view { height: min(440px, calc(100vh - 330px)); }
+        .hc-msg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 1rem; font-weight: 800; color: var(--muted); }
+        .hc-msg.show { display: flex; }
+        .hc-legend { background: var(--hud); border: 1px solid var(--line); border-top: none; border-radius: 0 0 16px 16px; padding: 0.45rem 0.85rem 0.6rem; display: grid; gap: 0.12rem; font-size: 0.84rem; font-weight: 800; }
+        .hc-legend span { opacity: 0.55; transition: opacity 0.25s; }
+        .hc-legend span.on { opacity: 1; }
+        .hc-legend span.now { opacity: 1; transform: translateX(4px); }
+        .hc-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+        .stage.guide-on .hand-card { bottom: auto; top: 84px; }
         .angle-card { display: none; }
         .angle-mode .angle-card { display: block; }
         .angle-mode .swing-only { opacity: 0.45; pointer-events: none; }
@@ -242,6 +283,11 @@
         @media (max-width: 640px) {
             .hud-formula { bottom: 56px; left: 8px; right: 8px; min-width: 0; font-size: 0.74rem; padding: 0.45rem 0.65rem; }
             .hud-formula .f-note { display: none; }
+            .hand-card, .hand-card.big { width: 200px; right: 8px; bottom: auto; top: 96px; }
+            .hc-view, .hand-card.big .hc-view { height: 150px; }
+            .hc-legend { font-size: 0.68rem; }
+            .hc-head { font-size: 0.78rem; padding: 0.35rem 0.4rem 0.3rem 0.6rem; white-space: nowrap; }
+            .hc-head button { width: 24px; height: 24px; font-size: 0.8rem; margin-left: 0.1rem; }
             .stage.guide-on .hud-formula { display: none; }
             .hud-formula .f-main { font-size: 1.05rem; }
         }
@@ -256,6 +302,7 @@
             <a class="tab active" href="fleming.html" aria-current="page">&#x270B; Fleming's Left-Hand Rule</a>
         </nav>
         <div class="top-actions">
+            <button class="mode-btn" id="mode-btn">&#x1F527; Explore</button>
             <button class="icon-btn" id="theme-btn" title="Switch light / dark">&#x1F319;</button>
             <button class="icon-btn" id="fs-btn" title="Full screen">&#x26F6;</button>
         </div>
@@ -295,6 +342,16 @@
             </div>
             <div class="hud hud-hint">Drag to rotate &bull; Scroll to zoom</div>
 
+            <div class="hud hand-card" id="hand-card">
+                <div class="hc-head"><span>&#x270B; Your LEFT hand</span><span><button id="hc-replay" title="Show the steps again">&#x21BB;</button><button id="hc-big" title="Bigger / smaller">&#x2922;</button><button id="hc-close" title="Hide the hand">&times;</button></span></div>
+                <div class="hc-view" id="hc-view"><div class="hc-msg" id="hc-msg"></div></div>
+                <div class="hc-legend">
+                    <span class="t-field" data-f="index">&#x25CF; First finger &rarr; Field (B)</span>
+                    <span class="t-current" data-f="middle">&#x25CF; Second finger &rarr; Current (I)</span>
+                    <span class="t-force" data-f="thumb">&#x25CF; Thumb &rarr; Force (F)</span>
+                </div>
+            </div>
+
             <div class="hud predict panel-glass" id="predict">
                 <h2>&#x1F914; Predict first!</h2>
                 <p id="predict-q">When the key is switched on, which way will the rod move?</p>
@@ -314,6 +371,13 @@
                     <div class="dots" id="g-dots"></div>
                     <button class="btn primary" id="g-next">Next &#x25B6;</button>
                 </div>
+            </div>
+            <div class="hud dock panel-glass" id="dock">
+                <button data-act="key" id="d-key">&#x26A1; Switch ON</button>
+                <button data-act="dir" id="d-dir">&#x1F504; Reverse current</button>
+                <button data-act="flip">&#x1F9F2; Flip magnet</button>
+                <button data-act="hand" id="d-hand">&#x270B; Left hand</button>
+                <button data-act="tour" class="tour">&#x25B6; Guided tour</button>
             </div>
             <div class="hud toast panel-glass" id="toast"></div>
         </section>
@@ -455,6 +519,7 @@
         import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+        import { loadHand, POSES, lerpPose } from './hand-rig.js';
 
         const $ = (s) => document.querySelector(s);
         const $$ = (s) => [...document.querySelectorAll(s)];
@@ -799,40 +864,116 @@
             thetaLabel.position.set(0.3, A_C.y + (R + 0.35) * Math.cos(mid) * sign, (R + 0.35) * Math.sin(mid) * sign);
         }
 
-        // ================= Left hand (built in a canonical pose) =================
-        // canonical: first finger -> +x (field), middle finger -> +y (current), thumb -> -z (force)
-        const handPivot = new THREE.Group(); scene.add(handPivot);
+        // ================= Left hand: a rigged model shown in its own card =================
+        // The card has its own little scene and camera; the camera always looks from the same direction as
+        // the main camera, so the hand's B / I / F directions appear on screen the same way as in the experiment.
+        const inset = new THREE.Scene();
+        inset.environment = scene.environment;
+        inset.environmentIntensity = 0.8;
+        inset.add(new THREE.HemisphereLight(0xffffff, 0x9aa3b8, 1.1));
+        const insetCam = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
+        const insetKey = new THREE.DirectionalLight(0xffffff, 1.6); insetKey.position.set(2, 3, 4); insetCam.add(insetKey);
+        inset.add(insetCam);
+        const insetLabels = new CSS2DRenderer();
+        insetLabels.domElement.className = 'hc-labels';
+        $('#hc-view').appendChild(insetLabels.domElement);
+        const handPivot = new THREE.Group(); inset.add(handPivot);   // pivot frame: +x = B, +y = I, -z = F
         const handG = new THREE.Group(); handPivot.add(handG);
-        handG.scale.setScalar(0.7);
-        function tubeOf(points, r, mat = M.skin) {
-            const c = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
-            const t = mesh(new THREE.TubeGeometry(c, 40, r, 14, false), mat);
-            const tip = mesh(new THREE.SphereGeometry(r, 16, 12), mat); tip.position.copy(c.getPoint(1));
-            const base = mesh(new THREE.SphereGeometry(r * 1.08, 16, 12), mat); base.position.copy(c.getPoint(0));
-            handG.add(t, tip, base); return c;
-        }
-        const palmL = mesh(new RoundedBoxGeometry(0.92, 0.26, 0.82, 4, 0.11), M.skin); palmL.position.set(-0.42, 0, 0.07); handG.add(palmL);
-        const fore = tubeOf([[0.0, 0, -0.24], [0.45, 0.01, -0.24], [1.08, 0, -0.24]], 0.088);
-        const mid = tubeOf([[0.0, 0.02, -0.03], [0.2, 0.08, -0.03], [0.27, 0.35, -0.03], [0.27, 1.02, -0.03]], 0.09);
-        tubeOf([[-0.02, 0.02, 0.18], [0.2, 0.08, 0.18], [0.27, 0.27, 0.18], [0.12, 0.38, 0.18], [-0.06, 0.31, 0.18]], 0.084);
-        tubeOf([[-0.08, 0.02, 0.38], [0.1, 0.07, 0.38], [0.16, 0.23, 0.38], [0.04, 0.32, 0.38], [-0.1, 0.27, 0.38]], 0.072);
-        const thumbC = tubeOf([[-0.62, 0.0, -0.28], [-0.5, 0.03, -0.55], [-0.42, 0.02, -0.82], [-0.38, 0.0, -1.08]], 0.1);
-        const wristL = mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(-0.8, -0.02, 0.07), new THREE.Vector3(-1.75, -0.08, 0.1)), 6, 0.23, 20, false), M.skin); handG.add(wristL);
-        const sleeveL = mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(-1.4, -0.07, 0.09), new THREE.Vector3(-2.25, -0.1, 0.11)), 6, 0.3, 24, false), M.sleeve); handG.add(sleeveL);
-        // coloured rings near the finger tips + arrows beyond them
-        function ring(color, pos, axis) { const r = mesh(new THREE.TorusGeometry(0.1, 0.028, 10, 28), std(color, 0.35, 0, { emissive: color, emissiveIntensity: 0.3 })); r.position.copy(pos); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis); handG.add(r); }
-        ring(0x1E88E5, new THREE.Vector3(0.8, 0, -0.24), new THREE.Vector3(1, 0, 0));
-        ring(0xE53935, new THREE.Vector3(0.27, 0.78, -0.03), new THREE.Vector3(0, 1, 0));
-        ring(0xF5A300, new THREE.Vector3(-0.4, 0.01, -0.85), new THREE.Vector3(0, 0, -1));
-        const hB = makeArrow(0x1E88E5, 0.045, 0.13, 0.3); setArrow(hB, new THREE.Vector3(1.22, 0, -0.24), new THREE.Vector3(1, 0, 0), 0.8); handG.add(hB);
-        const hI = makeArrow(0xE53935, 0.045, 0.13, 0.3); setArrow(hI, new THREE.Vector3(0.27, 1.16, -0.03), new THREE.Vector3(0, 1, 0), 0.8); handG.add(hI);
-        const hF = makeArrow(0xF5A300, 0.05, 0.14, 0.32); setArrow(hF, new THREE.Vector3(-0.38, 0, -1.22), new THREE.Vector3(0, 0, -1), 0.85); handG.add(hF);
-        label('First finger &rarr; Field (B)', 'field', new THREE.Vector3(2.35, 0.1, -0.24), handG);
-        label('Second finger &rarr; Current (I)', 'current', new THREE.Vector3(0.27, 2.25, -0.03), handG);
-        label('Thumb &rarr; Force (F)', 'force', new THREE.Vector3(-0.38, 0.15, -2.35), handG);
-        handPivot.visible = false;
+        const hB = makeArrow(0x1E88E5, 0.05, 0.14, 0.32), hI = makeArrow(0xE53935, 0.05, 0.14, 0.32), hF = makeArrow(0xF5A300, 0.055, 0.15, 0.34);
+        handPivot.add(hB, hI, hF);
+        const mkLetter = (t, c) => { const d = document.createElement('div'); d.className = 'lbl letter ' + c; d.textContent = t; const o = new CSS2DObject(d); handPivot.add(o); return o; };
+        const lB = mkLetter('B', 'field'), lI = mkLetter('I', 'current'), lF = mkLetter('F', 'force');
+        let leftHand = null, flemPose = POSES.fleming, build = null;
         const handTargetQ = new THREE.Quaternion();
-        const HAND_POS = { swing: new THREE.Vector3(2.9, 4.6, 2.3), angle: new THREE.Vector3(3.6, 4.7, 1.8) };
+        const TINT = { index: 0x1E88E5, middle: 0xE53935, thumb: 0xF5A300 };
+        loadHand('models/left.glb', 'left').then((h) => {
+            leftHand = h;
+            h.addSleeve(0x7E57C2, 0.05);
+            // make the thumb exactly perpendicular to the first two fingers: along (second finger x first finger)
+            h.setPose(POSES.fleming);
+            flemPose = h.solveThumb(POSES.fleming, () => new THREE.Vector3().crossVectors(h.fingerDir('middle'), h.fingerDir('index')).normalize());
+            const di = h.fingerDir('index');
+            const dm = h.fingerDir('middle'); dm.addScaledVector(di, -dm.dot(di)).normalize();
+            handG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(di, dm, new THREE.Vector3().crossVectors(di, dm))).invert();
+            const sc = 10;
+            handG.scale.setScalar(sc);
+            const center = h.fingerTip('index').add(h.fingerTip('middle')).add(h.fingerTip('thumb')).add(h.joint('wrist')).multiplyScalar(0.25);
+            handG.position.copy(center).multiplyScalar(-sc).applyQuaternion(handG.quaternion);
+            handG.add(h.root);
+            const P = (f) => h.fingerTip(f).multiplyScalar(sc).applyQuaternion(handG.quaternion).add(handG.position);
+            const ti = P('index'), tm = P('middle'), tt = P('thumb');
+            setArrow(hB, ti.clone().add(new THREE.Vector3(0.12, 0, 0)), new THREE.Vector3(1, 0, 0), 0.85);
+            setArrow(hI, tm.clone().add(new THREE.Vector3(0, 0.12, 0)), new THREE.Vector3(0, 1, 0), 0.85);
+            setArrow(hF, tt.clone().add(new THREE.Vector3(0, 0, -0.12)), new THREE.Vector3(0, 0, -1), 0.85);
+            lB.position.copy(ti).add(new THREE.Vector3(1.2, 0, 0)); lI.position.copy(tm).add(new THREE.Vector3(0, 1.2, 0)); lF.position.copy(tt).add(new THREE.Vector3(0, 0, -1.2));
+            h.setPose(POSES.open);
+            if (state.showHand) startBuild();
+        }).catch((e) => console.error('hand model failed to load', e));
+        // the gesture is built one finger at a time: fold the last two fingers, point the first finger,
+        // bend the second finger, then stick the thumb out
+        function startBuild() { build = { t: 0 }; }
+        function updateHand(dt) {
+            if (!leftHand) return;
+            let showB = true, showI = true, showF = true, now = null;
+            if (build) {
+                build.t = Math.min(1, build.t + dt / 4.2);
+                const t = build.t, seg = (a, b) => ease(clamp((t - a) / (b - a), 0, 1));
+                let p;
+                if (t < 0.2) p = lerpPose(POSES.open, POSES.flemFold, seg(0, 0.2));
+                else if (t < 0.45) p = POSES.flemFold;
+                else if (t < 0.68) p = lerpPose(POSES.flemFold, POSES.flemMid, seg(0.45, 0.68));
+                else p = lerpPose(POSES.flemMid, flemPose, seg(0.72, 0.95));
+                leftHand.setPose(p);
+                leftHand.setTint('index', TINT.index, 0.6 * seg(0.2, 0.35));
+                leftHand.setTint('middle', TINT.middle, 0.6 * seg(0.5, 0.65));
+                leftHand.setTint('thumb', TINT.thumb, 0.6 * seg(0.75, 0.9));
+                showB = t > 0.3; showI = t > 0.62; showF = t > 0.9;
+                now = t < 0.2 ? null : t < 0.45 ? 'index' : t < 0.72 ? 'middle' : 'thumb';
+                if (t >= 1) build = null;
+            }
+            hB.visible = showB; hI.visible = showI; hF.visible = showF;
+            lB.visible = showB; lI.visible = showI; lF.visible = showF;
+            $$('.hc-legend span').forEach((el) => {
+                const f = el.dataset.f;
+                el.classList.toggle('on', f === 'index' ? showB : f === 'middle' ? showI : showF);
+                el.classList.toggle('now', f === now);
+            });
+        }
+        const insetBg = new THREE.Color(), insetDir = new THREE.Vector3(0, 0, 1);
+        let insetDirInit = false;
+        function renderInset() {
+            if (!state.showHand) return;
+            const view = $('#hc-view');
+            const vr = view.getBoundingClientRect(), cr = renderer.domElement.getBoundingClientRect();
+            const w = vr.width, h = vr.height; if (w < 10 || h < 10) return;
+            const x = vr.left - cr.left, y = cr.bottom - vr.bottom;
+            // Look from the main camera's side, but along the nearest diagonal of the B / I / F triad, so all three
+            // fingers show clearly (at 120 degrees to each other on screen) and none points straight at the viewer.
+            const d = camera.position.clone().sub(controls.target).normalize();
+            const Bw = new THREE.Vector3(1, 0, 0).applyQuaternion(handPivot.quaternion);
+            const Iw = new THREE.Vector3(0, 1, 0).applyQuaternion(handPivot.quaternion);
+            const Fw = new THREE.Vector3(0, 0, -1).applyQuaternion(handPivot.quaternion);
+            let bestDir = null, bestDot = -2;
+            for (const sb of [1, -1]) for (const si of [1, -1]) for (const sf of [1, -1]) {
+                const v = Bw.clone().multiplyScalar(sb).addScaledVector(Iw, si).addScaledVector(Fw, sf).normalize();
+                const dot = v.dot(d) + (v.y < -0.1 ? -1 : 0);
+                if (dot > bestDot) { bestDot = dot; bestDir = v; }
+            }
+            insetDir.lerp(bestDir, insetDirInit ? 0.12 : 1).normalize(); insetDirInit = true;
+            insetCam.position.copy(insetDir).multiplyScalar(7.6);
+            insetCam.up.copy(camera.up); insetCam.lookAt(0, 0, 0);
+            insetCam.aspect = w / h; insetCam.updateProjectionMatrix();
+            insetBg.set(document.documentElement.dataset.theme === 'dark' ? 0x161b3a : 0xF7F9FD);
+            renderer.setScissorTest(true);
+            renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h);
+            renderer.setClearColor(insetBg, 1);
+            renderer.render(inset, insetCam);
+            renderer.setScissorTest(false);
+            renderer.setViewport(0, 0, cr.width, cr.height);
+            renderer.setClearColor(0x000000, 0);
+            insetLabels.setSize(w, h);
+            insetLabels.render(inset, insetCam);
+        }
 
         // ================= State =================
         const state = {
@@ -917,18 +1058,22 @@
             const map = { field: 'showField', current: 'showCurrent', electrons: 'showElectrons', force: 'showForce', hand: 'showHand', formula: 'showFormula', labels: 'showLabels', predict: 'predict', spin: 'spin' };
             const prop = map[key]; const old = state[prop]; state[prop] = v;
             const chip = $(`.chip[data-show="${key}"]`); if (chip) chip.setAttribute('aria-pressed', String(v));
-            if (key === 'hand') { handPivot.visible = v; if (v && !old) { handPivot.scale.setScalar(0.01); handIntro = 0; } }
+            if (key === 'hand') { $('#hand-card').classList.toggle('show', v); if (v && !old) startBuild(); }
             if (key === 'formula') $('#formula').classList.toggle('show', v);
             if (key === 'labels') stageEl.classList.toggle('labels-off', !v);
             if (key === 'spin') controls.autoRotate = v;
             if (key === 'predict' && !v) hidePredict();
         }
-        let handIntro = 1, handScale = 1;
         $$('.chip').forEach(c => c.addEventListener('click', () => {
             const v = c.getAttribute('aria-pressed') !== 'true';
             setShow(c.dataset.show, v);
-            if (c.dataset.show === 'hand' && v) goView('hand');
         }));
+
+        // Hand card buttons
+        function setHandBig(v) { $('#hand-card').classList.toggle('big', v); }
+        $('#hc-big').addEventListener('click', () => setHandBig(!$('#hand-card').classList.contains('big')));
+        $('#hc-replay').addEventListener('click', () => startBuild());
+        $('#hc-close').addEventListener('click', () => setShow('hand', false));
 
         // Predict
         function showPredict() { $('#predict').classList.add('show'); }
@@ -972,23 +1117,11 @@
             front: { pos: [0, 2.2, 9.6], tgt: [0, 1.9, 0] },
             front3: { pos: [4.2, 3.6, 8.6], tgt: [0.6, 2.0, 0] },
             top: { pos: [0, 11.5, 0.02], tgt: [0, 1.5, 0] },
-            hand: { pos: [8.6, 7.0, 8.4], tgt: [2.2, 3.7, 1.4] },
         };
-        let camTween = null, currentView = '3d';
-        // Hand view: a fixed front-left camera along the diagonal of the default finger triad (B up, I towards you,
-        // F left), framing the hand together with the rod. The camera stays put and the hand turns, like a real hand.
-        function handView() {
-            const d = new THREE.Vector3(-1, 1, 1).normalize();
-            const rodC = state.mode === 'swing' ? new THREE.Vector3(0, ROD_Y, 0) : A_C.clone();
-            const tgt = HAND_POS[state.mode].clone().lerp(rodC, 0.4);
-            return { pos: tgt.clone().addScaledVector(d, 10.5).toArray(), tgt: tgt.toArray() };
-        }
-        controls.addEventListener('start', () => { currentView = null; stageEl.classList.remove('hand-view'); });
+        let camTween = null;
         function goView(name) {
-            const v = name === 'hand' ? handView() : VIEWS[name]; if (!v) return;
-            currentView = name;
-            stageEl.classList.toggle('hand-view', name === 'hand');
-            if (name === 'hand' && !state.showHand) setShow('hand', true);
+            if (name === 'hand') { if (!state.showHand) setShow('hand', true); setHandBig(!$('#hand-card').classList.contains('big') || !state.showHand); return; }
+            const v = VIEWS[name]; if (!v) return;
             camTween = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...v.pos), t1: new THREE.Vector3(...v.tgt) };
             const btn = name === 'front3' ? '3d' : name;
             $$('.view-btn').forEach(b => b.classList.toggle('on', b.dataset.view === btn));
@@ -1006,13 +1139,13 @@
             { title: 'Flip the magnet', text: 'We swap the poles, so the field now points downwards. The force reverses again — the rod goes back to the left. The force depends on the field direction too.',
               run() { setMode('swing'); setOn(true); setDir(-1); ensureField(-1); setShow('hand', false); goView('3d'); } },
             { title: "Fleming's Left-Hand Rule", text: 'Stretch the thumb, first finger and second finger of your LEFT hand at right angles. First finger → Field, seCond finger → Current, thuMb → Motion (force). The hand turns to match the set-up.',
-              run() { setMode('swing'); setOn(true); setShow('hand', true); goView('hand'); } },
+              run() { setMode('swing'); setOn(true); setShow('hand', true); setHandBig(true); startBuild(); goView('3d'); } },
             { title: 'How big is the force?', text: 'More current or a stronger magnet gives a bigger push, and the rod swings further. F = B × I × L × sin θ.',
-              run() { setMode('swing'); setOn(true); setShow('formula', true); setShow('hand', false); setI(5); setLevel(5); goView('3d'); } },
+              run() { setMode('swing'); setOn(true); setShow('formula', true); setShow('hand', false); setHandBig(false); setI(5); setLevel(5); goView('3d'); } },
             { title: 'The angle matters', text: 'Turn the rod. The force is biggest when the rod is at right angles (90°) to the field, and becomes zero when the rod is parallel to the field.',
               run() { setMode('angle'); setOn(true); setShow('formula', true); setTheta(90); sweepAnim = { t: 0, from: 90, to: 0, dur: 3.5, then: { t: 0, from: 0, to: 90, dur: 3.5 } }; } },
             { title: 'Where is this used?', text: 'Electric motors, fans, loudspeakers and meters all use this force on a current-carrying conductor in a magnetic field.',
-              run() { setMode('swing'); setOn(true); setShow('hand', true); goView('3d'); setShow('spin', true); } },
+              run() { setMode('swing'); setOn(true); setShow('hand', true); setHandBig(false); goView('3d'); setShow('spin', true); } },
         ];
         let guideIdx = -1;
         const dotsEl = $('#g-dots'); steps.forEach(() => dotsEl.appendChild(document.createElement('i')));
@@ -1037,6 +1170,29 @@
         let desiredField = null;
         function ensureField(d) { desiredField = d; }
 
+        const DOCK = {
+            key: () => setOn(!state.on, true), dir: () => setDir(-state.dir), flip: () => flipMagnet(),
+            hand: () => setShow('hand', !state.showHand), tour: () => showStep(0),
+        };
+        function DOCK_SYNC() {
+            $('#d-key').classList.toggle('on', state.on); $('#d-key').innerHTML = state.on ? '&#x26A1; Switch OFF' : '&#x26A1; Switch ON';
+            $('#d-dir').innerHTML = (state.dir > 0 ? 'B &rarr; A' : 'A &rarr; B') + ' &middot; reverse';
+            $('#d-hand').classList.toggle('pick', state.showHand);
+        }
+
+        // ================= Present / Explore mode =================
+        function setPresent(v) {
+            document.body.classList.toggle('present', v);
+            $('#mode-btn').innerHTML = v ? '&#x1F527; Explore' : '&#x1F393; Present';
+            $('#mode-btn').title = v ? 'Show all the controls' : 'Clean full-screen view for teaching';
+            try { localStorage.setItem('emag-mode', v ? 'present' : 'explore'); } catch (e) {}
+            setTimeout(resize, 30);
+        }
+        $('#mode-btn').addEventListener('click', () => setPresent(!document.body.classList.contains('present')));
+        setPresent((() => { try { return localStorage.getItem('emag-mode') !== 'explore'; } catch (e) { return true; } })());
+        $$('.dock [data-act]').forEach((b) => b.addEventListener('click', () => DOCK[b.dataset.act]()));
+        setInterval(() => { DOCK_SYNC(); }, 150);
+
         // ================= Keyboard =================
         addEventListener('keydown', (e) => {
             if (e.target.closest && e.target.closest('input, textarea, select')) return;
@@ -1051,7 +1207,7 @@
             else if (k === '1') goView(state.mode === 'angle' ? 'front3' : '3d'); else if (k === '2') goView('front'); else if (k === '3') goView('top'); else if (k === '4') goView('hand');
             else if (e.key === 'ArrowRight' && guideIdx >= 0) { guideIdx >= steps.length - 1 ? closeGuide() : showStep(guideIdx + 1); }
             else if (e.key === 'ArrowLeft' && guideIdx > 0) showStep(guideIdx - 1);
-            else if (e.key === 'Escape') { closeGuide(); hidePredict(); }
+            else if (e.key === 'Escape') { closeGuide(); hidePredict(); setHandBig(false); }
         });
 
         // ================= Resize =================
@@ -1203,23 +1359,20 @@
                 elecLabel.userData.show = state.showElectrons && Idisp > 0.05;
             }
 
-            // ---- hand: align with B, I, F ----
+            // ---- hand: first finger along B, second finger along I, so the thumb lands on F ----
             if (state.showHand) {
-                handPivot.position.lerp(HAND_POS[state.mode], Math.min(1, dt * 4));
                 const Iperp = vI.clone().addScaledVector(vB, -vI.dot(vB));
                 const ok = Iperp.lengthSq() > 0.04;
                 if (ok) {
                     Iperp.normalize();
-                    const Fd = new THREE.Vector3().crossVectors(Iperp, vB).normalize();
-                    // columns: local x -> B, local y -> I, local z -> -F
-                    basis.makeBasis(vB.clone().normalize(), Iperp, Fd.clone().negate());
+                    basis.makeBasis(vB.clone().normalize(), Iperp, new THREE.Vector3().crossVectors(vB, Iperp).normalize());
                     handTargetQ.setFromRotationMatrix(basis);
                     handPivot.quaternion.slerp(handTargetQ, Math.min(1, dt * 4));
                 }
-                handIntro = Math.min(1, handIntro + dt * 1.6);
-                handScale += ((ok ? 1 : 0) - handScale) * Math.min(1, dt * 6);
-                handPivot.scale.setScalar(Math.max(0.001, ease(handIntro) * handScale));
-                handG.visible = handScale > 0.08;
+                handPivot.visible = ok;
+                $('#hc-msg').classList.toggle('show', !ok);
+                $('#hc-msg').textContent = ok ? '' : 'The current is along the field, so there is no force. The rule only works when the current crosses the field.';
+                updateHand(dt);
             }
 
             // ---- predict result ----
@@ -1264,7 +1417,17 @@
             controls.update();
             renderer.render(scene, camera);
             for (const l of labels) l.visible = l.userData.show !== false && chainVisible(l.parent);
+            // hide scene labels that would show through the hand card
+            if (state.showHand) {
+                const cr = $('#hand-card').getBoundingClientRect(), sr = host.getBoundingClientRect(), v = new THREE.Vector3();
+                for (const l of labels) if (l.visible) {
+                    l.getWorldPosition(v).project(camera);
+                    const x = sr.left + (v.x + 1) / 2 * sr.width, y = sr.top + (1 - v.y) / 2 * sr.height;
+                    if (x > cr.left - 40 && x < cr.right + 40 && y > cr.top - 14 && y < cr.bottom + 14) l.visible = false;
+                }
+            }
             labelRenderer.render(scene, camera);
+            renderInset();
         }
 
         // ================= Quiz =================

@@ -23,7 +23,7 @@ These are **hard constraints** — do not violate them:
 1. **Static files only** — HTML, CSS, Vanilla JS. No frameworks (React, Vue, etc.), no build tools (Webpack, Vite, etc.), no package.json, no npm.
 2. **GitHub Pages hosting** — must work when served as static files from the repo root.
 3. **Three.js via CDN** — loaded using `<script type="importmap">` pointing to `https://cdn.jsdelivr.net/npm/three@0.164.1/`. Do NOT install via npm.
-4. **No external image/model assets** — all 3D objects are built programmatically using Three.js geometries (CylinderGeometry, SphereGeometry, TubeGeometry, etc.).
+4. **No external image/model assets** — all 3D objects are built programmatically using Three.js geometries (CylinderGeometry, SphereGeometry, TubeGeometry, etc.). **One approved exception (owner request):** the realistic hands on the hand-rule pages use `experiments/electromagnet/models/left.glb` and `right.glb` (WebXR "generic-hand", MIT, licence in `models/LICENSE-hands.md`), stored in the repo so they work offline.
 5. **All links must be relative** — no absolute paths. Hub links to experiments use `experiments/foo.html`, experiments link back with `../index.html`.
 6. **Mobile-responsive** — every page must work on phones/tablets with touch controls.
 
@@ -43,7 +43,9 @@ physics-simulations/
 │   ├── electromagnet.html          # Exp 2: Iron Nail Electromagnet (Magnetic Effect)
 │   ├── electromagnet/              # Extra tabs of Exp 2 (Three.js, light/dark theme, shared tab strip)
 │   │   ├── thumb-rule.html         # Right-Hand Thumb Rule: iron filings, draggable compass, 3D right hand
-│   │   └── fleming.html            # Fleming's Left-Hand Rule: swinging rod, horseshoe/bar magnets, angle explorer
+│   │   ├── fleming.html            # Fleming's Left-Hand Rule: swinging rod, horseshoe/bar magnets, angle explorer
+│   │   ├── hand-rig.js             # Shared ES module: loads and poses the rigged hand models
+│   │   └── models/                 # left.glb, right.glb + LICENSE-hands.md (the one model-asset exception)
 │   ├── heating.html                # Exp 3: Nichrome Wire Heating (Heating Effect)
 │   ├── lemon-battery.html          # Exp 4: Lemon Battery (Chemical Effect)
 │   ├── voltaic-cell.html           # Exp 5: Voltaic Cell (Chemical Effect)
@@ -230,6 +232,16 @@ Fleming's extra block at the end — copy changes to both. Shared conventions:
 - 3D labels are `CSS2DObject`s made with `label()`; set `obj.userData.show = false` to hide one (the frame loop
   also hides labels whose parents are hidden). The "Labels" chip hides them all with `.labels-off`.
 - Each page has a guided tour (`steps[]`, each with `run()` that sets the scene) and keyboard shortcuts.
+- **Present / Explore modes**: `body.present` (default, stored in `localStorage` key `emag-mode`) hides the side
+  panel and small component labels and shows a `.dock` of big buttons (`DOCK` actions, `DOCK_SYNC()` keeps their
+  state); the top-bar button switches to Explore mode with every control.
+- **Hands** (`hand-rig.js`): the WebXR hand models have no bone hierarchy (every joint is a bone under the
+  armature), so `Hand.setPose()` does its own forward kinematics. Poses are `{index, middle, ring, pinky:
+  [mcp, pip, dip], thumb: [swing, twist, bend1, bend2]}` (`POSES`, `lerpPose`); positive angles curl towards the
+  palm for both hands (`curlSign`). `setTint(finger, colour, amount)` colours one finger via vertex colours.
+  Correctness comes from the geometry, not from hand-set rotations: a real right hand curled round the wire
+  wraps anticlockwise about its thumb, and the real left hand in the Fleming pose has thumb ≈ middle × index
+  (checked numerically at +0.97). Do not mirror a model to make the "other" hand.
 - Test hooks: `window.TRULE` / `window.FLEM`; call `step(dt)` in a loop to advance the physics (the headless
   browser throttles animation frames).
 
@@ -237,8 +249,9 @@ Fleming's extra block at the end — copy changes to both. Shared conventions:
 wire at (x, z) is `dir * (r̂z, 0, -r̂x) * I / r`; the compass adds Earth's field (North = `-z`) so it points North
 with no current and deflects less with distance. ~2700 instanced iron filings: `tap()` turns each towards the
 tangent by `alignFactor(r) = clamp(I/(2.2r) - 0.2)` and nudges it into ring radii, so circles form near the wire
-first. The right hand is built from tubes in a canonical "current up" pose and rotated by π about x for
-"down" (a rotation keeps it a right hand); `buildFingers(progress)` animates the grip.
+first. The right-hand model is placed so its grip axis (`Hand.gripAxis()`) lies on the wire, thumb side up, and
+the pivot is rotated by π about x for "down" current (a rotation keeps it a right hand). The grip animation
+slides the open hand in and blends `POSES.open` → `POSES.grip`.
 
 **fleming.html**: rod AB lies along z (A at the front), hangs from a pivot at `PIVOT_Y` and swings about z.
 `Fx = -dir * fieldDir * B I L` (F = I × B with I along +z for B→A and B along +y when N is below). This matches
@@ -246,8 +259,10 @@ the textbook activity: field up, current B→A → rod moves left. Swing equatio
 `MG = 0.385 N`; `psi` is clamped so the rod never hits the magnet. Flipping the magnet runs a choreography
 (slide out → lift → turn over → lower → slide back) and the force is zero while the magnet is away
 (`magnetInPlace`). The **Angle explorer** mode rotates a rod between two pole slabs to show F ∝ sin θ. The left
-hand is built with first finger +x, second finger +y, thumb -z, and oriented with a basis matrix whose columns
-are (B, I⊥, -F).
+hand is the rigged left-hand model in a separate **hand card** (`#hand-card`): its own scene/camera drawn into a
+scissor viewport of the main renderer, viewed along the B/I/F diagonal nearest the main camera. The pivot frame
+is +x = B, +y = I⊥, -z = F; the thumb is solved at load (`Hand.solveThumb`) to sit exactly along I × B. The
+gesture builds in stages (fold ring/little fingers → first finger → second finger → thumb) with finger tints.
 
 ### Experiment 3: Nichrome Wire Heater (`experiments/heating.html`)
 **Effect**: Heating

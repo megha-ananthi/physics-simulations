@@ -91,7 +91,7 @@
         .view-btn.on { background: var(--accent); color: #fff; }
         .hud-hint { right: 14px; bottom: 16px; font-size: 0.78rem; font-weight: 700; color: var(--muted); pointer-events: none; text-align: right; }
 
-        .hud-guide { left: 50%; bottom: 70px; transform: translateX(-50%); width: min(700px, calc(100% - 28px)); padding: 1rem 1.2rem; display: none; }
+        .hud-guide { left: 50%; transform: translateX(-50%); width: min(700px, calc(100% - 28px)); padding: 1rem 1.2rem; display: none; }
         .hud-guide.show { display: block; animation: rise 0.35s ease; }
         .stage.guide-on .hud-formula { top: 84px; bottom: auto; }
         .stage.guide-on .hud-hint { display: none; }
@@ -181,6 +181,30 @@
         .score { text-align: center; font-family: var(--font-h); font-size: 1.2rem; margin-top: 1rem; }
         .page-footer { text-align: center; padding: 2rem 1rem 2.4rem; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
 
+        /* ---------- Present mode: big stage, a dock of big buttons, no side panel ---------- */
+        .mode-btn { flex: none; border: 1px solid var(--line); background: var(--panel-soft); border-radius: 999px; padding: 0.45rem 0.9rem; font-weight: 900; font-size: 0.85rem; cursor: pointer; }
+        .mode-btn:hover { border-color: var(--accent); }
+        .dock { left: 50%; bottom: 14px; transform: translateX(-50%); display: none; gap: 0.45rem; padding: 0.45rem; }
+        body.present .dock { display: flex; }
+        .dock button { border: 1px solid var(--line); background: var(--panel-soft); border-radius: 13px; padding: 0.7rem 1rem; font-weight: 900; font-size: 0.98rem; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .dock button:hover { border-color: var(--accent); }
+        .dock button.on { background: #2EA44F; border-color: #2EA44F; color: #fff; box-shadow: 0 4px 14px rgba(46,164,79,0.35); }
+        .dock button.pick { background: var(--accent-soft); border-color: var(--accent); }
+        .dock button.tour { background: var(--accent); border-color: var(--accent); color: #fff; }
+        body.present .lab { grid-template-columns: 1fr; }
+        body.present .side { display: none; }
+        body.present .hud-hint, body.present .lbl.small { display: none !important; }
+        body.present .stage.guide-on .dock { display: none; }
+        body.present .hud-guide { bottom: 74px; }
+        body:not(.present) .hud-guide { bottom: 70px; }
+        @media (max-width: 980px) { body.present .lab { height: auto; } }
+        @media (max-width: 640px) {
+            .mode-btn { padding: 0.4rem 0.6rem; font-size: 0.75rem; }
+            .dock { left: 8px; right: 8px; transform: none; overflow-x: auto; bottom: 8px; }
+            .dock button { padding: 0.55rem 0.7rem; font-size: 0.82rem; }
+            body.present .hud-views { display: none; }
+            body.present .hud-formula { bottom: 64px; }
+        }
         @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
         @media (max-width: 980px) {
@@ -226,6 +250,7 @@
             <a class="tab" href="fleming.html">&#x270B; Fleming's Left-Hand Rule</a>
         </nav>
         <div class="top-actions">
+            <button class="mode-btn" id="mode-btn">&#x1F527; Explore</button>
             <button class="icon-btn" id="theme-btn" title="Switch light / dark">&#x1F319;</button>
             <button class="icon-btn" id="fs-btn" title="Full screen">&#x26F6;</button>
         </div>
@@ -267,6 +292,13 @@
                     <div class="dots" id="g-dots"></div>
                     <button class="btn primary" id="g-next">Next &#x25B6;</button>
                 </div>
+            </div>
+            <div class="hud dock panel-glass" id="dock">
+                <button data-act="key" id="d-key">&#x26A1; Switch ON</button>
+                <button data-act="dir" id="d-dir">&#x1F504; Reverse current</button>
+                <button data-act="tap">&#x270A; Tap card</button>
+                <button data-act="hand" id="d-hand">&#x1F44D; Right hand</button>
+                <button data-act="tour" class="tour">&#x25B6; Guided tour</button>
             </div>
             <div class="hud toast panel-glass" id="toast"></div>
         </section>
@@ -387,6 +419,7 @@
         import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+        import { loadHand, POSES, lerpPose } from './hand-rig.js';
 
         const $ = (s) => document.querySelector(s);
         const $$ = (s) => [...document.querySelectorAll(s)];
@@ -561,7 +594,7 @@
         const cardTop = mesh(new THREE.PlaneGeometry(CARD * 2 - 0.04, CARD * 2 - 0.04), std(0xffffff, 0.92, 0, { map: cardTex }), false, true);
         cardTop.rotation.x = -Math.PI / 2; cardTop.position.y = 0.0015;
         cardGroup.add(cardTop);
-        const hole = mesh(new THREE.RingGeometry(0.075, 0.12, 40), std(0x6b5a45, 0.9), false);
+        const hole = mesh(new THREE.RingGeometry(0.1, 0.15, 40), std(0x6b5a45, 0.9), false);
         hole.rotation.x = -Math.PI / 2; hole.position.y = 0.003; cardGroup.add(hole);
         for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
             const leg = mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.57, 16), M.acrylic, false);
@@ -570,7 +603,7 @@
         }
 
         // ================= The straight conductor and the circuit =================
-        const WIRE_TOP = 2.95, WIRE_R = 0.075;
+        const WIRE_TOP = 2.95, WIRE_R = 0.1;
         const conductor = mesh(new THREE.CylinderGeometry(WIRE_R, WIRE_R, WIRE_TOP - TABLE_Y, 40), M.copper);
         conductor.position.y = (WIRE_TOP + TABLE_Y) / 2;
         scene.add(conductor);
@@ -679,7 +712,7 @@
         label('Rheostat', 'small', new THREE.Vector3(2.6, TABLE_Y + 1.25, -1.9));
 
         // ================= Current flow (glowing beads) =================
-        const N_DOTS = 90;
+        const N_DOTS = 64;
         const dotGeo = new THREE.SphereGeometry(0.05, 12, 10);
         const dots = new THREE.InstancedMesh(dotGeo, M.current, N_DOTS);
         dots.frustumCulled = false;
@@ -854,80 +887,48 @@
             return { bx: state.dir * rz * mag, bz: -state.dir * rx * mag, mag, r };
         }
 
-        // ================= Right hand =================
+        // ================= Right hand (rigged model, posed joint by joint) =================
+        // `hand` is a pivot on the wire; in its frame the wire is the y axis and "current up" is +y.
+        // Reversing the current turns the pivot over (a rotation, so it stays a right hand).
         const hand = new THREE.Group();
-        const handInner = new THREE.Group(); hand.add(handInner);
-        hand.position.set(0, 1.7, 0);
+        hand.position.set(0, 1.75, 0);
         scene.add(hand);
-        const fingerMeshes = [];
-        const FR = 0.205; // finger path radius around the wire
-        const FINGERS = [
-            { y: 0.27, r: 0.074, sweep: 4.95 }, // index (next to the thumb)
-            { y: 0.09, r: 0.078, sweep: 5.1 },  // middle
-            { y: -0.09, r: 0.074, sweep: 4.95 }, // ring
-            { y: -0.26, r: 0.064, sweep: 4.6 },  // little
-        ];
-        function fingerCurve(f, progress) {
-            const pts = [];
-            const start = -0.62; // palm edge (angle in rad, finger sweeps toward decreasing angle)
-            const sweep = f.sweep * progress;
-            const n = 14;
-            pts.push(new THREE.Vector3(0.42 * Math.cos(start + 0.12), f.y, 0.42 * Math.sin(start + 0.12)));
-            for (let k = 0; k <= n; k++) {
-                const t = k / n;
-                const ang = start - 0.15 - t * sweep;
-                const rr = FR + 0.13 * Math.exp(-t * 7) + (progress < 1 ? (1 - progress) * 0.25 * t : 0);
-                pts.push(new THREE.Vector3(rr * Math.cos(ang), f.y + (t - 0.5) * 0.02, rr * Math.sin(ang)));
-            }
-            return new THREE.CatmullRomCurve3(pts);
-        }
-        function buildFingers(progress) {
-            for (const m of fingerMeshes) { handInner.remove(m); m.geometry.dispose(); }
-            fingerMeshes.length = 0;
-            FINGERS.forEach(f => {
-                const curve = fingerCurve(f, progress);
-                const tube = mesh(new THREE.TubeGeometry(curve, 48, f.r, 14, false), M.skin);
-                handInner.add(tube); fingerMeshes.push(tube);
-                const tipP = curve.getPoint(1);
-                const tip = mesh(new THREE.SphereGeometry(f.r, 16, 12), M.skin); tip.position.copy(tipP);
-                handInner.add(tip); fingerMeshes.push(tip);
-                const knP = curve.getPoint(0);
-                const kn = mesh(new THREE.SphereGeometry(f.r * 1.12, 16, 12), M.skin); kn.position.copy(knP);
-                handInner.add(kn); fingerMeshes.push(kn);
-            });
-        }
-        // palm
-        const palm = mesh(new RoundedBoxGeometry(0.24, 0.8, 0.5, 4, 0.1), M.skin);
-        palm.position.set(0.37, 0.0, 0.0); handInner.add(palm);
-        // thumb pointing along +y (the current)
-        const thumbCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(0.36, 0.18, 0.2), new THREE.Vector3(0.3, 0.42, 0.2), new THREE.Vector3(0.21, 0.68, 0.17), new THREE.Vector3(0.17, 0.93, 0.15)]);
-        const thumb = mesh(new THREE.TubeGeometry(thumbCurve, 32, 0.085, 14, false), M.skin); handInner.add(thumb);
-        const thumbTip = mesh(new THREE.SphereGeometry(0.085, 16, 12), M.skin); thumbTip.position.copy(thumbCurve.getPoint(1)); handInner.add(thumbTip);
-        const nail = mesh(new THREE.SphereGeometry(0.06, 14, 10), std(0xF7D6C6, 0.35)); nail.scale.set(1, 0.6, 0.45);
-        nail.position.copy(thumbCurve.getPoint(0.93)).add(new THREE.Vector3(0.05, 0, 0.0)); handInner.add(nail);
-        // wrist + sleeve
-        const wristCurve = new THREE.LineCurve3(new THREE.Vector3(0.45, -0.12, 0), new THREE.Vector3(1.6, -0.42, 0));
-        const wrist = mesh(new THREE.TubeGeometry(wristCurve, 8, 0.2, 20, false), M.skin); handInner.add(wrist);
-        const sleeve = mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(1.25, -0.33, 0), new THREE.Vector3(2.1, -0.55, 0)), 8, 0.26, 24, false), M.sleeve); handInner.add(sleeve);
-        // Thumb arrow (current) and curl arrow (field)
+        const handInner = new THREE.Group(); hand.add(handInner);   // slides in/out along +x
+        let rightHand = null, handOpenX = 1.0, handCurl = 1;
         const thumbArrow = makeArrow(0xE53935, 0.035, 0.11, 0.26);
-        setArrow(thumbArrow, new THREE.Vector3(0.17, 1.05, 0.15), UP, 0.65);
         handInner.add(thumbArrow);
-        const curlR = 0.62;
-        const curlCurve = new THREE.CatmullRomCurve3(Array.from({ length: 40 }, (_, k) => {
-            const ang = -0.45 - (k / 39) * 4.6; return new THREE.Vector3(curlR * Math.cos(ang), -0.05, curlR * Math.sin(ang));
-        }));
         const curlMat = std(0x1E88E5, 0.35, 0.05, { emissive: 0x1E88E5, emissiveIntensity: 0.3 });
-        const curl = mesh(new THREE.TubeGeometry(curlCurve, 80, 0.032, 10, false), curlMat); handInner.add(curl);
-        const curlHead = mesh(new THREE.ConeGeometry(0.1, 0.26, 20), curlMat);
+        const curlR = 0.5;
+        const curlCurve = new THREE.CatmullRomCurve3(Array.from({ length: 40 }, (_, k) => {
+            const ang = -0.55 - (k / 39) * 4.4; return new THREE.Vector3(curlR * Math.cos(ang), -0.05, curlR * Math.sin(ang));
+        }));
+        const curl = mesh(new THREE.TubeGeometry(curlCurve, 80, 0.03, 10, false), curlMat); handInner.add(curl);
+        const curlHead = mesh(new THREE.ConeGeometry(0.09, 0.24, 20), curlMat);
         const ce = curlCurve.getPoint(1), ct = curlCurve.getTangent(1);
-        curlHead.position.copy(ce).addScaledVector(ct, 0.1); curlHead.quaternion.setFromUnitVectors(UP, ct);
+        curlHead.position.copy(ce).addScaledVector(ct, 0.09); curlHead.quaternion.setFromUnitVectors(UP, ct);
         handInner.add(curlHead);
-        const hlThumb = label('&#x1F44D; Thumb &rarr; Current (I)', 'current', new THREE.Vector3(0.75, 1.55, 0.15), handInner);
-        const hlFing = label('&#x270A; Curled fingers &rarr; Field (B)', 'field', new THREE.Vector3(-0.95, -0.35, 0.65), handInner);
-        let handCurl = 1;
-        buildFingers(1);
+        const hlThumb = label('&#x1F44D; Thumb &rarr; Current (I)', 'current', new THREE.Vector3(0.55, 1.2, 0), handInner);
+        const hlFing = label('&#x270A; Curled fingers &rarr; Field (B)', 'field', new THREE.Vector3(-0.9, -0.4, 0.55), handInner);
+        loadHand('models/right.glb', 'right').then((h) => {
+            rightHand = h;
+            h.addSleeve(0x3F6FD8, 0.05);
+            h.setPose(POSES.grip);
+            const g = h.gripAxis();
+            // scale so the closed fist fits snugly round the wire (finger thickness ~0.9 cm in model units)
+            const sc = (WIRE_R + 0.012) / Math.max(0.006, g.radius - 0.0092);
+            // hand frame (wrist direction, grip axis, third) -> world (+x, +y, +z)
+            const w = h.fwd.clone().negate(); w.addScaledVector(g.axis, -w.dot(g.axis)).normalize();
+            const basis = new THREE.Matrix4().makeBasis(w, g.axis, new THREE.Vector3().crossVectors(w, g.axis));
+            h.root.quaternion.setFromRotationMatrix(basis).invert();
+            h.root.scale.setScalar(sc);
+            h.root.position.copy(g.center).multiplyScalar(-sc).applyQuaternion(h.root.quaternion);
+            handInner.add(h.root);
+            // thumb arrow starts just beyond the thumb tip, along the wire
+            const tip = h.fingerTip('thumb').multiplyScalar(sc).applyQuaternion(h.root.quaternion).add(h.root.position);
+            setArrow(thumbArrow, new THREE.Vector3(tip.x, tip.y + 0.12, tip.z), UP, 0.6);
+            hlThumb.position.set(tip.x + 0.45, tip.y + 0.55, tip.z);
+            h.setPose(state.showHand ? POSES.grip : POSES.open);
+        }).catch((e) => console.error('hand model failed to load', e));
         hand.visible = false;
         let handAnim = null; // {t, from, to}
 
@@ -1098,6 +1099,29 @@
         $('#g-prev').addEventListener('click', () => showStep(guideIdx - 1));
         $('#g-close').addEventListener('click', closeGuide);
 
+        const DOCK = {
+            key: () => setOn(!state.on), dir: () => setDir(-state.dir), tap: () => tap(),
+            hand: () => setShow('hand', !state.showHand), tour: () => showStep(0),
+        };
+        function DOCK_SYNC() {
+            $('#d-key').classList.toggle('on', state.on); $('#d-key').innerHTML = state.on ? '&#x26A1; Switch OFF' : '&#x26A1; Switch ON';
+            $('#d-dir').innerHTML = state.dir > 0 ? '&#x2B06; Current up &middot; reverse' : '&#x2B07; Current down &middot; reverse';
+            $('#d-hand').classList.toggle('pick', state.showHand);
+        }
+
+        // ================= Present / Explore mode =================
+        function setPresent(v) {
+            document.body.classList.toggle('present', v);
+            $('#mode-btn').innerHTML = v ? '&#x1F527; Explore' : '&#x1F393; Present';
+            $('#mode-btn').title = v ? 'Show all the controls' : 'Clean full-screen view for teaching';
+            try { localStorage.setItem('emag-mode', v ? 'present' : 'explore'); } catch (e) {}
+            setTimeout(resize, 30);
+        }
+        $('#mode-btn').addEventListener('click', () => setPresent(!document.body.classList.contains('present')));
+        setPresent((() => { try { return localStorage.getItem('emag-mode') !== 'explore'; } catch (e) { return true; } })());
+        $$('.dock [data-act]').forEach((b) => b.addEventListener('click', () => DOCK[b.dataset.act]()));
+        setInterval(() => { DOCK_SYNC(); }, 150);
+
         // ================= Keyboard =================
         addEventListener('keydown', (e) => {
             if (e.target.closest && e.target.closest('input, textarea, select')) return;
@@ -1175,7 +1199,7 @@
                 for (let i = 0; i < N_DOTS; i++) {
                     let u = ((i / N_DOTS + dotPhase) % 1 + 1) % 1;
                     const p = loopPts[Math.floor(u * LOOP_N)];
-                    let s = onConductor(p) ? 1.7 : 0.85;
+                    let s = onConductor(p) ? 2.15 : 0.85;
                     if (insideBox(p)) s = 0;
                     tmpS.set(s, s, s); tmpM.compose(p, tmpQ.identity(), tmpS); dots.setMatrixAt(i, tmpM);
                 }
@@ -1234,19 +1258,24 @@
 
             // hand animation
             if (handAnim) {
-                handAnim.t = Math.min(1, handAnim.t + dt / (handAnim.mode === 'flip' ? 1.2 : 1.0));
+                handAnim.t = Math.min(1, handAnim.t + dt / (handAnim.mode === 'flip' ? 1.8 : 1.4));
                 const t = handAnim.t;
+                const curlTo = (k) => { handCurl = k; if (rightHand) rightHand.setPose(lerpPose(POSES.open, POSES.grip, k)); };
                 if (handAnim.mode === 'grip') {
+                    // open hand comes in, then the fingers close one after another round the wire
                     hand.rotation.x = state.dir > 0 ? 0 : Math.PI;
-                    hand.scale.setScalar(lerp(0.6, 1, ease(Math.min(1, t * 2))));
-                    handCurl = ease(clamp((t - 0.2) / 0.8, 0, 1)); buildFingers(Math.max(0.05, handCurl));
+                    handInner.position.x = lerp(handOpenX, 0, ease(clamp(t / 0.4, 0, 1)));
+                    curlTo(ease(clamp((t - 0.4) / 0.6, 0, 1)));
                 } else {
-                    // let go (uncurl), turn over, grip again
-                    if (t < 0.35) { handCurl = 1 - ease(t / 0.35); buildFingers(Math.max(0.05, handCurl)); hand.position.x = lerp(0, 0.5, ease(t / 0.35)); }
-                    else if (t < 0.65) { const k = ease((t - 0.35) / 0.3); hand.rotation.x = state.dir > 0 ? lerp(Math.PI, 0, k) : lerp(0, Math.PI, k); hand.position.x = 0.5; }
-                    else { const k = ease((t - 0.65) / 0.35); handCurl = k; buildFingers(Math.max(0.05, k)); hand.position.x = lerp(0.5, 0, k); hand.rotation.x = state.dir > 0 ? 0 : Math.PI; }
+                    // let go, move out, turn over, come back and grip again
+                    if (t < 0.3) { const k = ease(t / 0.3); curlTo(1 - k); handInner.position.x = lerp(0, handOpenX, k); }
+                    else if (t < 0.6) { const k = ease((t - 0.3) / 0.3); hand.rotation.x = state.dir > 0 ? lerp(Math.PI, 0, k) : lerp(0, Math.PI, k); }
+                    else { const k = ease((t - 0.6) / 0.4); hand.rotation.x = state.dir > 0 ? 0 : Math.PI; handInner.position.x = lerp(handOpenX, 0, ease(clamp(k / 0.5, 0, 1))); curlTo(ease(clamp((k - 0.35) / 0.65, 0, 1))); }
                 }
-                if (handAnim.t >= 1) { handAnim = null; hand.position.x = 0; hand.scale.setScalar(1); buildFingers(1); hand.rotation.x = state.dir > 0 ? 0 : Math.PI; }
+                const showFx = handCurl > 0.85;
+                thumbArrow.visible = curl.visible = curlHead.visible = showFx;
+                hlThumb.userData.show = hlFing.userData.show = showFx;
+                if (handAnim.t >= 1) { handAnim = null; handInner.position.x = 0; curlTo(1); hand.rotation.x = state.dir > 0 ? 0 : Math.PI; }
             }
 
             // toast
