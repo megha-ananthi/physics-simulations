@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Right-Hand Thumb Rule - Science Lab</title>
+    <script>(function(){try{var t=localStorage.getItem('emag-theme');document.documentElement.dataset.theme=(t==='dark'?'dark':'light');}catch(e){}})();</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1F44D;</text></svg>">
+    <style>
+        /* ===== Shared "electromagnetism" page styles (light + dark, projector friendly) ===== */
+        :root {
+            --c-current: #E53935; --c-field: #1E88E5; --c-force: #F5A300;
+            --radius: 18px;
+            --font-h: 'Fredoka One', cursive; --font-b: 'Nunito', sans-serif;
+        }
+        html[data-theme="light"] {
+            --bg: #EEF1F8; --panel: #FFFFFF; --panel-soft: #F2F5FB; --ink: #1B2140; --muted: #59617F;
+            --line: rgba(27,33,64,0.12); --stage-a: #FFFFFF; --stage-b: #D5DFF0; --hud: rgba(255,255,255,0.9);
+            --t-current: #C62828; --t-field: #1259B0; --t-force: #9A5800; --t-good: #1E7F3C; --t-bad: #C62828;
+            --accent: #1E6FD9; --accent-soft: rgba(30,111,217,0.14); --shadow: 0 8px 26px rgba(30,45,100,0.11);
+        }
+        html[data-theme="dark"] {
+            --bg: #090C1B; --panel: #141936; --panel-soft: #1C2246; --ink: #EEF1FF; --muted: #A4ACCE;
+            --line: rgba(255,255,255,0.12); --stage-a: #222A55; --stage-b: #070914; --hud: rgba(16,20,44,0.88);
+            --t-current: #FF7676; --t-field: #74BEFF; --t-force: #FFCB4D; --t-good: #6BE08F; --t-bad: #FF7676;
+            --accent: #5AA2F0; --accent-soft: rgba(90,162,240,0.2); --shadow: 0 8px 26px rgba(0,0,0,0.45);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-b); background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; transition: background 0.3s, color 0.3s; }
+        button { font-family: inherit; color: inherit; }
+        a { color: inherit; }
+
+        /* ---------- Top bar + tabs ---------- */
+        .topbar {
+            position: sticky; top: 0; z-index: 60; height: 62px;
+            display: flex; align-items: center; gap: 0.75rem; padding: 0 1rem;
+            background: var(--panel); border-bottom: 1px solid var(--line); box-shadow: var(--shadow);
+        }
+        .back-btn {
+            flex: none; display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;
+            padding: 0.5rem 0.95rem; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+            background: var(--panel-soft); border: 1px solid var(--line);
+        }
+        .back-btn:hover { border-color: var(--accent); }
+        .tabs { flex: 1; display: flex; gap: 0.35rem; justify-content: center; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            flex: none; white-space: nowrap; text-decoration: none; padding: 0.5rem 1rem; border-radius: 999px;
+            font-weight: 800; font-size: 0.9rem; color: var(--muted); border: 1px solid transparent; transition: all 0.2s;
+        }
+        .tab:hover { background: var(--panel-soft); color: var(--ink); }
+        .tab.active { background: var(--accent); color: #fff; box-shadow: 0 4px 14px var(--accent-soft); }
+        .top-actions { flex: none; display: flex; gap: 0.4rem; }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-soft);
+            cursor: pointer; font-size: 1.05rem; display: grid; place-items: center; transition: transform 0.2s;
+        }
+        .icon-btn:hover { transform: scale(1.08); border-color: var(--accent); }
+
+        /* ---------- Lab layout ---------- */
+        .lab { display: grid; grid-template-columns: minmax(0, 1fr) 350px; height: calc(100vh - 62px); min-height: 540px; background: var(--bg); }
+        .lab:fullscreen { height: 100vh; }
+        .stage { position: relative; overflow: hidden; background: radial-gradient(ellipse at 45% 30%, var(--stage-a), var(--stage-b) 85%); touch-action: none; }
+        #three-canvas { position: absolute; inset: 0; }
+        #three-canvas canvas { display: block; }
+        .label-layer { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 1; }
+        .side { overflow-y: auto; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.8rem; border-left: 1px solid var(--line); }
+
+        /* ---------- HUD ---------- */
+        .hud { position: absolute; z-index: 5; }
+        .hud-title { top: 14px; left: 16px; max-width: 46%; pointer-events: none; }
+        .hud-title h1 { font-family: var(--font-h); font-weight: 400; font-size: 1.65rem; line-height: 1.1; }
+        .hud-title p { color: var(--muted); font-weight: 700; font-size: 0.92rem; margin-top: 0.2rem; }
+        .panel-glass { background: var(--hud); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .hud-info { top: 14px; right: 14px; padding: 0.75rem 0.95rem; min-width: 235px; font-size: 0.9rem; }
+        .info-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.18rem 0; }
+        .info-row span:first-child { color: var(--muted); font-weight: 700; }
+        .info-row b { font-weight: 900; }
+        .meter { height: 9px; border-radius: 6px; background: var(--panel-soft); overflow: hidden; margin: 0.3rem 0 0.15rem; border: 1px solid var(--line); }
+        .meter i { display: block; height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #64B5F6, #1E88E5); transition: width 0.25s; }
+        .t-current { color: var(--t-current); } .t-field { color: var(--t-field); } .t-force { color: var(--t-force); }
+        .t-good { color: var(--t-good); } .t-bad { color: var(--t-bad); } .t-muted { color: var(--muted); }
+
+        .hud-views { left: 14px; bottom: 14px; display: flex; gap: 0.35rem; padding: 0.35rem; }
+        .view-btn { border: none; background: transparent; padding: 0.45rem 0.75rem; border-radius: 11px; font-weight: 800; font-size: 0.82rem; cursor: pointer; color: var(--muted); }
+        .view-btn:hover { color: var(--ink); background: var(--panel-soft); }
+        .view-btn.on { background: var(--accent); color: #fff; }
+        .hud-hint { right: 14px; bottom: 16px; font-size: 0.78rem; font-weight: 700; color: var(--muted); pointer-events: none; text-align: right; }
+
+        .hud-guide { left: 50%; transform: translateX(-50%); width: min(700px, calc(100% - 28px)); padding: 1rem 1.2rem; display: none; }
+        .hud-guide.show { display: block; animation: rise 0.35s ease; }
+        .stage.guide-on .hud-formula { top: 84px; bottom: auto; }
+        .stage.guide-on .hud-hint { display: none; }
+        .guide-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+        .guide-step { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+        .guide-close { border: none; background: var(--panel-soft); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: 900; }
+        .hud-guide h2 { font-family: var(--font-h); font-weight: 400; font-size: 1.35rem; margin: 0.25rem 0 0.3rem; }
+        .hud-guide p { font-size: 1.02rem; line-height: 1.5; font-weight: 600; }
+        .guide-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; gap: 0.6rem; }
+        .dots { display: flex; gap: 6px; }
+        .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); transition: all 0.25s; }
+        .dots i.on { background: var(--accent); width: 22px; border-radius: 6px; }
+
+        .toast { left: 50%; top: 16px; transform: translateX(-50%); padding: 0.6rem 1.1rem; font-weight: 800; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+        .toast.show { opacity: 1; }
+
+        /* 3D labels */
+        .lbl { font-family: var(--font-b); font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 9px; white-space: nowrap;
+               background: var(--hud); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+        .lbl.current { color: var(--t-current); border-color: rgba(229,57,53,0.45); }
+        .lbl.field { color: var(--t-field); border-color: rgba(30,136,229,0.45); }
+        .lbl.force { color: var(--t-force); border-color: rgba(245,163,0,0.6); }
+        .lbl.small { font-size: 11px; padding: 2px 7px; color: var(--muted); }
+        .lbl.big { font-size: 15px; }
+        .lbl.letter { font-family: var(--font-h); font-weight: 400; font-size: 18px; padding: 0 7px; }
+        .labels-off .lbl { display: none !important; }
+
+        /* ---------- Side controls ---------- */
+        .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem 0.95rem; box-shadow: var(--shadow); }
+        .card h3 { font-family: var(--font-h); font-weight: 400; font-size: 1.02rem; margin-bottom: 0.65rem; display: flex; align-items: center; gap: 0.45rem; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.5rem 0; }
+        .row label, .row .lab-txt { font-weight: 800; font-size: 0.9rem; }
+        .val { font-family: var(--font-h); color: var(--accent); font-size: 1.05rem; }
+        .seg { display: flex; background: var(--panel-soft); border: 1px solid var(--line); border-radius: 13px; padding: 3px; gap: 3px; }
+        .seg button { flex: 1; border: none; background: transparent; padding: 0.5rem 0.4rem; border-radius: 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; color: var(--muted); transition: all 0.2s; }
+        .seg button.on { background: var(--accent); color: #fff; box-shadow: 0 3px 10px var(--accent-soft); }
+        .btn { border: 1px solid var(--line); background: var(--panel-soft); padding: 0.55rem 0.8rem; border-radius: 12px; font-weight: 800; font-size: 0.88rem; cursor: pointer; transition: all 0.15s; }
+        .btn:hover { border-color: var(--accent); }
+        .btn:active { transform: scale(0.97); }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+        .btn-row.three { grid-template-columns: 1fr 1fr 1fr; }
+        .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .chip { border: 1px solid var(--line); background: var(--panel-soft); color: var(--muted); padding: 0.42rem 0.72rem; border-radius: 999px; font-weight: 800; font-size: 0.82rem; cursor: pointer; transition: all 0.15s; }
+        .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+        .chip[aria-pressed="true"]::before { content: '\2713  '; color: var(--accent); }
+
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 5px; background: var(--panel-soft); border: 1px solid var(--line); outline: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.25); cursor: pointer; }
+        input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; cursor: pointer; }
+
+        .toggle { position: relative; width: 66px; height: 34px; flex: none; cursor: pointer; }
+        .toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .toggle .track { position: absolute; inset: 0; border-radius: 20px; background: #B8BFD3; transition: background 0.25s; }
+        .toggle .knob { position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.3s cubic-bezier(.34,1.56,.64,1); }
+        .toggle input:checked ~ .track { background: #2EA44F; box-shadow: 0 0 14px rgba(46,164,79,0.45); }
+        .toggle input:checked ~ .knob { transform: translateX(32px); }
+        .toggle input:focus-visible ~ .track { outline: 3px solid var(--accent); outline-offset: 2px; }
+        .key-state { font-weight: 900; font-size: 0.8rem; padding: 0.2rem 0.55rem; border-radius: 8px; background: var(--panel-soft); }
+        .key-state.on { color: var(--t-good); }
+        .small-note { font-size: 0.8rem; color: var(--muted); font-weight: 600; line-height: 1.4; margin-top: 0.35rem; }
+        kbd { font-family: var(--font-b); font-weight: 900; font-size: 0.72rem; padding: 0.05rem 0.38rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-soft); }
+
+        /* ---------- Learn + quiz sections ---------- */
+        .learn { max-width: 1120px; margin: 0 auto; padding: 2.4rem 1.2rem 1rem; }
+        .learn h2.sec { font-family: var(--font-h); font-weight: 400; font-size: 1.7rem; text-align: center; margin-bottom: 0.35rem; }
+        .learn .sec-sub { text-align: center; color: var(--muted); font-weight: 700; margin-bottom: 1.4rem; }
+        .idea-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 1rem; }
+        .idea { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.15rem; box-shadow: var(--shadow); }
+        .idea .num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--font-h); margin-bottom: 0.55rem; }
+        .idea h4 { font-family: var(--font-h); font-weight: 400; font-size: 1.12rem; margin-bottom: 0.35rem; }
+        .idea p { font-weight: 600; line-height: 1.55; font-size: 0.95rem; }
+        .rule-box { margin: 1.4rem 0 0; display: grid; grid-template-columns: 210px 1fr; gap: 1.2rem; align-items: center; background: var(--panel); border: 2px solid var(--accent); border-radius: 22px; padding: 1.2rem 1.4rem; box-shadow: var(--shadow); }
+        .rule-box h3 { font-family: var(--font-h); font-weight: 400; font-size: 1.4rem; margin-bottom: 0.4rem; }
+        .rule-box p { font-weight: 700; line-height: 1.6; font-size: 1.02rem; }
+        .rule-box svg { width: 100%; height: auto; }
+        .quiz { display: grid; gap: 1rem; margin-top: 0.6rem; }
+        .q { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; box-shadow: var(--shadow); }
+        .q h4 { font-weight: 900; font-size: 1.02rem; margin-bottom: 0.65rem; line-height: 1.45; }
+        .q .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; }
+        .q .opt { text-align: left; border: 2px solid var(--line); background: var(--panel-soft); border-radius: 12px; padding: 0.6rem 0.8rem; font-weight: 700; font-size: 0.93rem; cursor: pointer; }
+        .q .opt:hover { border-color: var(--accent); }
+        .q .opt.right { border-color: #2EA44F; background: rgba(46,164,79,0.14); }
+        .q .opt.wrong { border-color: #E53935; background: rgba(229,57,53,0.12); }
+        .q .why { margin-top: 0.6rem; font-weight: 700; font-size: 0.92rem; display: none; line-height: 1.5; }
+        .q .why.show { display: block; }
+        .score { text-align: center; font-family: var(--font-h); font-size: 1.2rem; margin-top: 1rem; }
+        .page-footer { text-align: center; padding: 2rem 1rem 2.4rem; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+
+        /* ---------- Present mode: big stage, a dock of big buttons, no side panel ---------- */
+        .mode-btn { flex: none; border: 1px solid var(--line); background: var(--panel-soft); border-radius: 999px; padding: 0.45rem 0.9rem; font-weight: 900; font-size: 0.85rem; cursor: pointer; }
+        .mode-btn:hover { border-color: var(--accent); }
+        .dock { left: 50%; bottom: 14px; transform: translateX(-50%); display: none; gap: 0.45rem; padding: 0.45rem; }
+        body.present .dock { display: flex; }
+        .dock button { border: 1px solid var(--line); background: var(--panel-soft); border-radius: 13px; padding: 0.7rem 1rem; font-weight: 900; font-size: 0.98rem; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .dock button:hover { border-color: var(--accent); }
+        .dock button.on { background: #2EA44F; border-color: #2EA44F; color: #fff; box-shadow: 0 4px 14px rgba(46,164,79,0.35); }
+        .dock button.pick { background: var(--accent-soft); border-color: var(--accent); }
+        .dock button.tour { background: var(--accent); border-color: var(--accent); color: #fff; }
+        body.present .lab { grid-template-columns: 1fr; }
+        body.present .side { display: none; }
+        body.present .hud-hint, body.present .lbl.small { display: none !important; }
+        body.present .stage.guide-on .dock { display: none; }
+        body.present .hud-guide { bottom: 74px; }
+        body:not(.present) .hud-guide { bottom: 70px; }
+        @media (max-width: 980px) { body.present .lab { height: auto; } }
+        @media (max-width: 640px) {
+            .mode-btn { padding: 0.4rem 0.6rem; font-size: 0.75rem; }
+            .dock { left: 8px; right: 8px; transform: none; overflow-x: auto; bottom: 8px; }
+            .dock button { padding: 0.55rem 0.7rem; font-size: 0.82rem; }
+            body.present .hud-views { display: none; }
+            body.present .hud-formula { bottom: 64px; }
+        }
+        @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+        @media (max-width: 980px) {
+            .lab { grid-template-columns: 1fr; height: auto; }
+            .stage { height: 64vh; min-height: 400px; }
+            .side { border-left: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+            .lab:fullscreen { grid-template-columns: 1fr; }
+            .lab:fullscreen .side { display: none; }
+            .lab:fullscreen .stage { height: 100vh; }
+        }
+        @media (max-width: 640px) {
+            .topbar { padding: 0 0.6rem; gap: 0.4rem; }
+            .back-btn span.txt { display: none; }
+            .tab { padding: 0.45rem 0.7rem; font-size: 0.8rem; }
+            .icon-btn { width: 36px; height: 36px; }
+            .hud-title { top: 10px; left: 10px; max-width: 44%; }
+            .hud-title h1 { font-size: 1.02rem; }
+            .hud-title p { display: none; }
+            .hud-info { top: 8px; right: 8px; min-width: 0; max-width: 54%; font-size: 0.7rem; padding: 0.4rem 0.6rem; border-radius: 12px; }
+            .info-row { gap: 0.5rem; padding: 0.08rem 0; }
+            .mob-hide { display: none !important; }
+            .lbl { font-size: 10.5px; padding: 2px 6px; }
+            .lbl.big { font-size: 12px; }
+            .lbl.letter { font-size: 14px; }
+            .hud-views { left: 8px; bottom: 8px; }
+            .view-btn { padding: 0.4rem 0.55rem; font-size: 0.75rem; }
+            .hud-hint { display: none; }
+            .hud-guide { bottom: 58px; padding: 0.8rem 0.9rem; }
+            .hud-guide h2 { font-size: 1.1rem; }
+            .hud-guide p { font-size: 0.9rem; }
+            .rule-box { grid-template-columns: 1fr; }
+            .rule-box svg { max-width: 220px; margin: 0 auto; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="../../index.html" class="back-btn">&larr; <span class="txt">Lab</span></a>
+        <nav class="tabs" aria-label="Magnetic effect experiments">
+            <a class="tab" href="../electromagnet.html">&#x1F9F2; Iron Nail Electromagnet</a>
+            <a class="tab active" href="thumb-rule.html" aria-current="page">&#x1F44D; Right-Hand Thumb Rule</a>
+            <a class="tab" href="fleming.html">&#x270B; Fleming's Left-Hand Rule</a>
+        </nav>
+        <div class="top-actions">
+            <button class="mode-btn" id="mode-btn">&#x1F527; Explore</button>
+            <button class="icon-btn" id="theme-btn" title="Switch light / dark">&#x1F319;</button>
+            <button class="icon-btn" id="fs-btn" title="Full screen">&#x26F6;</button>
+        </div>
+    </header>
+
+    <main class="lab" id="lab">
+        <section class="stage" id="stage">
+            <div id="three-canvas"></div>
+
+            <div class="hud hud-title">
+                <h1>Right-Hand Thumb Rule</h1>
+                <p>The magnetic field around a straight wire carrying current</p>
+            </div>
+
+            <div class="hud hud-info panel-glass">
+                <div class="info-row"><span>Current (I)</span><b class="t-current" id="i-current">0 A</b></div>
+                <div class="info-row"><span>Current flows</span><b class="t-current" id="i-dir">Upward &#x2B06;</b></div>
+                <div class="info-row"><span>Field (seen from top)</span><b class="t-field" id="i-field">&mdash;</b></div>
+                <div class="info-row mob-hide"><span>Compass distance</span><b id="i-dist">6 cm</b></div>
+                <div class="info-row mob-hide"><span>Field strength there</span><b class="t-field" id="i-strength">0</b></div>
+                <div class="meter mob-hide"><i id="i-meter"></i></div>
+                <div class="info-row"><span>Needle turned from North</span><b id="i-needle">0&deg;</b></div>
+            </div>
+
+            <div class="hud hud-views panel-glass" role="group" aria-label="Camera view">
+                <button class="view-btn on" data-view="3d">3D</button>
+                <button class="view-btn" data-view="top">Top</button>
+                <button class="view-btn" data-view="side">Side</button>
+                <button class="view-btn" data-view="hand">Hand</button>
+            </div>
+            <div class="hud hud-hint">Drag to rotate &bull; Scroll to zoom &bull; Drag the compass</div>
+
+            <div class="hud hud-guide panel-glass" id="guide">
+                <div class="guide-top"><span class="guide-step" id="g-step">Step 1 of 8</span><button class="guide-close" id="g-close" title="Close">&times;</button></div>
+                <h2 id="g-title"></h2>
+                <p id="g-text"></p>
+                <div class="guide-nav">
+                    <button class="btn" id="g-prev">&#x25C0; Back</button>
+                    <div class="dots" id="g-dots"></div>
+                    <button class="btn primary" id="g-next">Next &#x25B6;</button>
+                </div>
+            </div>
+            <div class="hud dock panel-glass" id="dock">
+                <button data-act="key" id="d-key">&#x26A1; Switch ON</button>
+                <button data-act="dir" id="d-dir">&#x1F504; Reverse current</button>
+                <button data-act="tap">&#x270A; Tap card</button>
+                <button data-act="hand" id="d-hand">&#x1F44D; Right hand</button>
+                <button data-act="tour" class="tour">&#x25B6; Guided tour</button>
+            </div>
+            <div class="hud toast panel-glass" id="toast"></div>
+        </section>
+
+        <aside class="side">
+            <div class="card">
+                <h3>&#x1F4D6; Learn step by step</h3>
+                <button class="btn primary" id="guide-start" style="width:100%">&#x25B6; Start the guided tour</button>
+            </div>
+
+            <div class="card">
+                <h3>&#x26A1; Circuit</h3>
+                <div class="row">
+                    <span class="lab-txt">Plug key <span class="key-state" id="key-state">OFF</span></span>
+                    <label class="toggle" title="Switch the current on/off (Space)">
+                        <input type="checkbox" id="key"><span class="track"></span><span class="knob"></span>
+                    </label>
+                </div>
+                <div class="row"><label for="current">Current</label><span class="val" id="current-val">3.0 A</span></div>
+                <input type="range" id="current" min="0.5" max="5" step="0.5" value="3">
+                <div class="row" style="margin-top:0.8rem"><span class="lab-txt">Current direction</span></div>
+                <div class="seg" id="dir-seg">
+                    <button data-dir="1" class="on">&#x2B06; Upward</button>
+                    <button data-dir="-1">&#x2B07; Downward</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>&#x2728; Iron filings</h3>
+                <div class="btn-row">
+                    <button class="btn" id="sprinkle">&#x1F9C2; Sprinkle</button>
+                    <button class="btn primary" id="tap">&#x270A; Tap card</button>
+                </div>
+                <div class="row">
+                    <span class="lab-txt">Keep tapping</span>
+                    <label class="toggle"><input type="checkbox" id="autotap"><span class="track"></span><span class="knob"></span></label>
+                </div>
+                <button class="btn" id="clear" style="width:100%">&#x1F9F9; Clear the card</button>
+            </div>
+
+            <div class="card">
+                <h3>&#x1F441;&#xFE0F; Show</h3>
+                <div class="chips">
+                    <button class="chip" data-show="fieldLines" aria-pressed="true">Field lines</button>
+                    <button class="chip" data-show="fieldFlow" aria-pressed="true">Moving arrows</button>
+                    <button class="chip" data-show="field3d" aria-pressed="false">Field above &amp; below</button>
+                    <button class="chip" data-show="currentFlow" aria-pressed="true">Current flow</button>
+                    <button class="chip" data-show="hand" aria-pressed="false">Right hand</button>
+                    <button class="chip" data-show="compass" aria-pressed="true">Compass</button>
+                    <button class="chip" data-show="filings" aria-pressed="true">Iron filings</button>
+                    <button class="chip" data-show="labels" aria-pressed="true">Labels</button>
+                    <button class="chip" data-show="spin" aria-pressed="false">Auto-rotate</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>&#x2328;&#xFE0F; Shortcuts</h3>
+                <p class="small-note"><kbd>Space</kbd> key on/off &nbsp; <kbd>R</kbd> reverse current &nbsp; <kbd>T</kbd> tap &nbsp; <kbd>H</kbd> hand &nbsp; <kbd>F</kbd> field lines &nbsp; <kbd>1</kbd>&ndash;<kbd>4</kbd> views &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> tour steps</p>
+            </div>
+        </aside>
+    </main>
+
+    <section class="learn">
+        <h2 class="sec">What is happening?</h2>
+        <p class="sec-sub">Five ideas to take away</p>
+        <div class="idea-grid">
+            <div class="idea"><div class="num">1</div><h4>Current makes a magnetic field</h4>
+                <p>When electric current flows through a wire, the wire behaves like a magnet. A compass kept near it turns. Switch the current off and the effect disappears.</p></div>
+            <div class="idea"><div class="num">2</div><h4>The field lines are circles</h4>
+                <p>Iron filings on the card line up in <b>concentric circles</b> with the wire at the centre. These circles are the <span class="t-field"><b>magnetic field lines</b></span>.</p></div>
+            <div class="idea"><div class="num">3</div><h4>Filings show the shape, a compass shows the direction</h4>
+                <p>Reverse the current: the filings make the same circles, but the compass needle swings the other way. The <b>direction</b> of the field depends on the direction of current.</p></div>
+            <div class="idea"><div class="num">4</div><h4>More current &rarr; stronger field</h4>
+                <p>Increase the current and the needle turns more. The field at a point gets stronger when the current through the wire increases.</p></div>
+            <div class="idea"><div class="num">5</div><h4>Farther away &rarr; weaker field</h4>
+                <p>Drag the compass away from the wire: the needle turns less and goes back towards North. The circles get bigger and the field gets weaker as we move away.</p></div>
+        </div>
+
+        <div class="rule-box">
+            <svg viewBox="0 0 200 220" aria-hidden="true">
+                <defs><marker id="ah-r" markerWidth="4" markerHeight="4" refX="1.5" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" fill="#E53935"/></marker>
+                <marker id="ah-b" markerWidth="4" markerHeight="4" refX="1.5" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" fill="#1E88E5"/></marker></defs>
+                <line x1="100" y1="212" x2="100" y2="14" stroke="#C97A45" stroke-width="9" stroke-linecap="round"/>
+                <line x1="128" y1="60" x2="128" y2="20" stroke="#E53935" stroke-width="5" marker-end="url(#ah-r)"/>
+                <text x="140" y="46" font-size="18" font-weight="900" fill="#E53935">I</text>
+                <path d="M 55 128 A 48 16 0 1 0 150 124" fill="none" stroke="#1E88E5" stroke-width="4" marker-end="url(#ah-b)"/>
+                <rect x="86" y="92" width="44" height="66" rx="18" fill="#EDB993" stroke="#B9805C" stroke-width="2"/>
+                <rect x="94" y="56" width="16" height="46" rx="8" fill="#EDB993" stroke="#B9805C" stroke-width="2"/>
+                <path d="M88 104 h34 M88 118 h36 M88 132 h36 M88 146 h32" stroke="#B9805C" stroke-width="2"/>
+                <text x="22" y="150" font-size="18" font-weight="900" fill="#1E88E5">B</text>
+            </svg>
+            <div>
+                <h3>&#x1F44D; Right-Hand Thumb Rule</h3>
+                <p>Imagine holding the wire in your <b>right hand</b> with your <b>thumb</b> pointing along the <span class="t-current">current</span>. Your <b>curled fingers</b> then show the direction of the <span class="t-field">magnetic field lines</span>.</p>
+                <p class="small-note">It is also called Maxwell's corkscrew rule: turn a corkscrew so it moves in the direction of the current, and the way it turns is the direction of the field.</p>
+            </div>
+        </div>
+
+        <h2 class="sec" style="margin-top:2.6rem">Check yourself</h2>
+        <p class="sec-sub">Tap an answer &mdash; use the simulation above to test your ideas</p>
+        <div class="quiz" id="quiz"></div>
+        <div class="score" id="score"></div>
+    </section>
+
+    <footer class="page-footer">Created by Megha Ananthi B &bull; Simplified model for learning &mdash; sizes and values are illustrative</footer>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+        import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+        import { loadHand, POSES, lerpPose } from './hand-rig.js';
+
+        const $ = (s) => document.querySelector(s);
+        const $$ = (s) => [...document.querySelectorAll(s)];
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+        const UP = new THREE.Vector3(0, 1, 0);
+        const SMALL = Math.min(innerWidth, innerHeight) < 600;
+
+        // ================= Renderer, scene, camera =================
+        const host = $('#three-canvas');
+        const stageEl = $('#stage');
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.setClearColor(0x000000, 0);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.0;
+        host.appendChild(renderer.domElement);
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.domElement.className = 'label-layer';
+        host.appendChild(labelRenderer.domElement);
+
+        const scene = new THREE.Scene();
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 0.75;
+
+        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
+        camera.position.set(6.2, 5.4, 8.4);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.minDistance = 2.2;
+        controls.maxDistance = 24;
+        controls.maxPolarAngle = Math.PI * 0.62;
+        controls.target.set(1.4, 0.5, 0);
+        controls.autoRotateSpeed = 1.2;
+
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96b0, 1.0));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.7);
+        keyLight.position.set(6, 13, 8);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        Object.assign(keyLight.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 });
+        keyLight.shadow.bias = -0.0004;
+        keyLight.shadow.normalBias = 0.02;
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0xc9dcff, 0.55);
+        fillLight.position.set(-8, 6, -5);
+        scene.add(fillLight);
+
+        // ================= Helpers =================
+        function std(color, rough = 0.5, metal = 0, extra = {}) {
+            return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
+        }
+        function mesh(geo, mat, cast = true, receive = false) {
+            const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = receive; return m;
+        }
+        const labels = [];
+        function label(html, cls = '', pos = null, parent = scene) {
+            const d = document.createElement('div');
+            d.className = 'lbl ' + cls; d.innerHTML = html;
+            const o = new CSS2DObject(d);
+            if (pos) o.position.copy(pos);
+            parent.add(o); labels.push(o);
+            return o;
+        }
+        function chainVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+        function makeArrow(color, shaftR = 0.035, headR = 0.1, headL = 0.26) {
+            const g = new THREE.Group();
+            const m = std(color, 0.35, 0.05, { emissive: color, emissiveIntensity: 0.28 });
+            const shaft = mesh(new THREE.CylinderGeometry(shaftR, shaftR, 1, 16), m);
+            const head = mesh(new THREE.ConeGeometry(headR, headL, 24), m);
+            g.add(shaft, head);
+            g.userData = { shaft, head, headL, mat: m };
+            return g;
+        }
+        function setArrow(a, origin, dir, len) {
+            a.position.copy(origin);
+            a.quaternion.setFromUnitVectors(UP, dir.clone().normalize());
+            const sl = Math.max(0.001, len - a.userData.headL);
+            a.userData.shaft.scale.y = sl; a.userData.shaft.position.y = sl / 2;
+            a.userData.head.position.y = sl + a.userData.headL / 2;
+            a.visible = len > 0.05;
+        }
+        // Polyline with rounded corners -> CurvePath
+        function roundedPath(pts, r) {
+            const path = new THREE.CurvePath();
+            let prev = pts[0].clone();
+            for (let i = 1; i < pts.length - 1; i++) {
+                const p = pts[i];
+                const d1 = p.clone().sub(pts[i - 1]); const l1 = d1.length(); d1.normalize();
+                const d2 = pts[i + 1].clone().sub(p); const l2 = d2.length(); d2.normalize();
+                const rr = Math.min(r, l1 / 2, l2 / 2);
+                const a = p.clone().addScaledVector(d1, -rr);
+                const b = p.clone().addScaledVector(d2, rr);
+                if (prev.distanceTo(a) > 1e-4) path.add(new THREE.LineCurve3(prev, a));
+                path.add(new THREE.QuadraticBezierCurve3(a, p.clone(), b));
+                prev = b;
+            }
+            path.add(new THREE.LineCurve3(prev, pts[pts.length - 1].clone()));
+            return path;
+        }
+        function canvasTex(w, h, draw) {
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const ctx = c.getContext('2d'); draw(ctx, w, h);
+            const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+            t.userData = { canvas: c, ctx };
+            return t;
+        }
+
+        // ================= Materials =================
+        const M = {
+            copper: std(0xE39563, 0.3, 0.75, { envMapIntensity: 1.6 }),
+            insul: std(0x34405A, 0.5, 0.05),
+            brass: std(0xD4A537, 0.3, 1.0),
+            steel: std(0xB9C0CA, 0.3, 1.0),
+            blackPl: std(0x1E2128, 0.45, 0.1),
+            filing: std(0x2E3036, 0.42, 0.8),
+            skin: std(0xEFB894, 0.55, 0.0),
+            skinDark: std(0xD99E79, 0.6, 0.0),
+            sleeve: std(0x3F6FD8, 0.7, 0.0),
+            acrylic: new THREE.MeshStandardMaterial({ color: 0xdfe8f5, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.35 }),
+            glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, clearcoat: 1 }),
+            field: new THREE.MeshBasicMaterial({ color: 0x1E88E5, transparent: true, opacity: 0.9 }),
+            current: new THREE.MeshStandardMaterial({ color: 0xFF5A3C, emissive: 0xFF3A1A, emissiveIntensity: 1.2, roughness: 0.4 }),
+        };
+
+        // Wood texture for the table
+        const woodTex = canvasTex(1024, 512, (ctx, w, h) => {
+            ctx.fillStyle = '#c9a074'; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 140; i++) {
+                const y = Math.random() * h; const a = 0.05 + Math.random() * 0.12;
+                ctx.strokeStyle = `rgba(${90 + Math.random() * 40},${55 + Math.random() * 25},${25},${a})`;
+                ctx.lineWidth = 1 + Math.random() * 3;
+                ctx.beginPath(); ctx.moveTo(0, y);
+                for (let x = 0; x <= w; x += 32) ctx.lineTo(x, y + Math.sin(x * 0.006 + i) * 6 + Math.sin(x * 0.02 + i * 3) * 2);
+                ctx.stroke();
+            }
+        });
+        woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(2, 1);
+        const M_wood = std(0xffffff, 0.72, 0.0, { map: woodTex });
+
+        // ================= Table and card =================
+        const TABLE_Y = -1.6;
+        const table = mesh(new RoundedBoxGeometry(17, 0.4, 9.5, 3, 0.08), M_wood, false, true);
+        table.position.set(1.8, TABLE_Y - 0.2, 0);
+        scene.add(table);
+
+        const CARD = 3.0; // half size
+        const cardTex = canvasTex(1024, 1024, (ctx, w, h) => {
+            ctx.fillStyle = '#F7F2E8'; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 9000; i++) {
+                ctx.fillStyle = `rgba(120,100,70,${Math.random() * 0.06})`;
+                ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+            }
+            ctx.strokeStyle = 'rgba(80,70,50,0.25)'; ctx.lineWidth = 6; ctx.strokeRect(10, 10, w - 20, h - 20);
+            // north marker (top of texture = -z = North)
+            ctx.fillStyle = 'rgba(60,60,80,0.75)';
+            ctx.beginPath(); ctx.moveTo(90, 60); ctx.lineTo(70, 110); ctx.lineTo(110, 110); ctx.closePath(); ctx.fill();
+            ctx.fillRect(86, 108, 8, 50);
+            ctx.font = 'bold 46px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('N', 90, 205);
+        });
+        const cardGroup = new THREE.Group();
+        scene.add(cardGroup);
+        const cardBody = mesh(new RoundedBoxGeometry(CARD * 2, 0.06, CARD * 2, 2, 0.02), std(0xEDE6D8, 0.9), true, true);
+        cardBody.position.y = -0.031;
+        cardGroup.add(cardBody);
+        const cardTop = mesh(new THREE.PlaneGeometry(CARD * 2 - 0.04, CARD * 2 - 0.04), std(0xffffff, 0.92, 0, { map: cardTex }), false, true);
+        cardTop.rotation.x = -Math.PI / 2; cardTop.position.y = 0.0015;
+        cardGroup.add(cardTop);
+        const hole = mesh(new THREE.RingGeometry(0.1, 0.15, 40), std(0x6b5a45, 0.9), false);
+        hole.rotation.x = -Math.PI / 2; hole.position.y = 0.003; cardGroup.add(hole);
+        for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+            const leg = mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.57, 16), M.acrylic, false);
+            leg.position.set(x * (CARD - 0.3), (TABLE_Y - 0.06) / 2, z * (CARD - 0.3));
+            scene.add(leg);
+        }
+
+        // ================= The straight conductor and the circuit =================
+        const WIRE_TOP = 2.95, WIRE_R = 0.1;
+        const conductor = mesh(new THREE.CylinderGeometry(WIRE_R, WIRE_R, WIRE_TOP - TABLE_Y, 40), M.copper);
+        conductor.position.y = (WIRE_TOP + TABLE_Y) / 2;
+        scene.add(conductor);
+        label('X', 'letter', new THREE.Vector3(-0.32, WIRE_TOP - 0.05, 0));
+        label('Y', 'letter', new THREE.Vector3(-0.32, -0.55, 0));
+
+        const TY = TABLE_Y + 0.07;
+        const leadPts = [
+            new THREE.Vector3(0, WIRE_TOP, 0), new THREE.Vector3(0, 3.35, 0), new THREE.Vector3(4.0, 3.35, 0),
+            new THREE.Vector3(4.0, TY, 1.9), new THREE.Vector3(6.6, TY, 1.9), new THREE.Vector3(6.6, TY, -1.9),
+            new THREE.Vector3(0.9, TY, -1.9), new THREE.Vector3(0, TY, -0.9), new THREE.Vector3(0, TY, 0),
+        ];
+        const leadPath = roundedPath(leadPts, 0.3);
+        scene.add(mesh(new THREE.TubeGeometry(leadPath, 400, 0.032, 10, false), M.insul));
+
+        // Full current loop: up the conductor (Y -> X) then round the circuit.
+        const loop = new THREE.CurvePath();
+        loop.add(new THREE.LineCurve3(new THREE.Vector3(0, TY, 0), new THREE.Vector3(0, WIRE_TOP, 0)));
+        leadPath.curves.forEach(c => loop.add(c));
+        const LOOP_N = 1600;
+        const loopPts = loop.getSpacedPoints(LOOP_N);
+
+        // --- Plug key ---
+        const keyGroup = new THREE.Group();
+        keyGroup.position.set(5.2, TABLE_Y, 1.9);
+        const kBase = mesh(new RoundedBoxGeometry(1.1, 0.16, 0.6, 2, 0.04), std(0x4A2C1E, 0.6), true, true);
+        kBase.position.y = 0.08; keyGroup.add(kBase);
+        for (const x of [-0.28, 0.28]) {
+            const blk = mesh(new THREE.BoxGeometry(0.42, 0.14, 0.34), M.brass); blk.position.set(x, 0.23, 0); keyGroup.add(blk);
+            const screw = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 16), M.steel); screw.position.set(x + (x > 0 ? 0.12 : -0.12), 0.33, 0.08); keyGroup.add(screw);
+        }
+        const plug = new THREE.Group();
+        const plugPin = mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.32, 16), M.brass); plugPin.position.y = 0.2; plug.add(plugPin);
+        const plugHead = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 20), M.blackPl); plugHead.position.y = 0.42; plug.add(plugHead);
+        plug.position.y = 0.12; keyGroup.add(plug);
+        scene.add(keyGroup);
+        label('Key (K)', 'small', new THREE.Vector3(5.2, TABLE_Y + 0.85, 1.9));
+
+        // --- Battery (12 V) ---
+        const battery = new THREE.Group();
+        battery.position.set(6.6, TABLE_Y, 0);
+        const batTex = canvasTex(512, 256, (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#1b3e8a'); g.addColorStop(1, '#2a5bc4');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#FFD54F'; ctx.fillRect(0, h * 0.7, w, h * 0.12);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 92px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('12 V', w / 2, h * 0.55);
+        });
+        const batBody = mesh(new RoundedBoxGeometry(0.9, 0.68, 1.5, 3, 0.06), [
+            std(0x23489c, 0.45), std(0x23489c, 0.45), std(0x23489c, 0.45), std(0x23489c, 0.45),
+            std(0xffffff, 0.45, 0, { map: batTex }), std(0x23489c, 0.45)], true, true);
+        batBody.position.y = 0.34; battery.add(batBody);
+        // terminals: + at local -z, - at local +z (current leaves + towards the back when flowing "up" the wire)
+        const tPlus = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 20), std(0xD32F2F, 0.4)); tPlus.position.set(0, 0.76, -0.45); battery.add(tPlus);
+        const tMinus = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 20), std(0x222222, 0.4)); tMinus.position.set(0, 0.76, 0.45); battery.add(tMinus);
+        label('+', 'letter t-current', new THREE.Vector3(0, 1.05, -0.45), battery);
+        label('&minus;', 'letter', new THREE.Vector3(0, 1.05, 0.45), battery);
+        scene.add(battery);
+        label('Battery', 'small', new THREE.Vector3(7.35, TABLE_Y + 0.4, 0));
+
+        // --- Ammeter with a live dial ---
+        const ammeter = new THREE.Group();
+        ammeter.position.set(5.0, TABLE_Y, -1.9);
+        const amBody = mesh(new RoundedBoxGeometry(1.15, 0.85, 0.55, 3, 0.08), std(0x2B2F3A, 0.45), true, true);
+        amBody.position.y = 0.43; ammeter.add(amBody);
+        const dialTex = canvasTex(512, 384, () => {});
+        function drawDial(val) {
+            const { ctx, canvas } = dialTex.userData; const w = canvas.width, h = canvas.height;
+            ctx.fillStyle = '#FBFBF6'; ctx.fillRect(0, 0, w, h);
+            const cx = w / 2, cy = h * 0.9, R = h * 0.72;
+            ctx.strokeStyle = '#222'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke();
+            ctx.fillStyle = '#222'; ctx.font = 'bold 34px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (let i = 0; i <= 50; i++) {
+                const a = Math.PI * 1.2 + (i / 50) * Math.PI * 0.6; const big = i % 10 === 0;
+                const r1 = R - (big ? 34 : i % 5 === 0 ? 24 : 14);
+                ctx.lineWidth = big ? 4 : 2; ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+                if (big) ctx.fillText(String(i / 10), cx + Math.cos(a) * (R - 62), cy + Math.sin(a) * (R - 62));
+            }
+            ctx.font = 'bold 54px Nunito, sans-serif'; ctx.fillStyle = '#C62828'; ctx.fillText('A', cx, cy - R * 0.42);
+            const a = Math.PI * 1.2 + clamp(val / 5, 0, 1) * Math.PI * 0.6;
+            ctx.strokeStyle = '#D32F2F'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * (R - 8), cy + Math.sin(a) * (R - 8)); ctx.stroke();
+            ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+            dialTex.needsUpdate = true;
+        }
+        drawDial(0);
+        const dial = mesh(new THREE.PlaneGeometry(0.98, 0.62), std(0xffffff, 0.6, 0, { map: dialTex }), false);
+        dial.position.set(0, 0.47, 0.281); ammeter.add(dial);
+        const amGlass = mesh(new THREE.PlaneGeometry(0.98, 0.62), M.glass, false); amGlass.position.set(0, 0.47, 0.29); ammeter.add(amGlass);
+        scene.add(ammeter);
+        label('Ammeter', 'small', new THREE.Vector3(5.0, TABLE_Y + 1.15, -1.9));
+
+        // --- Rheostat (slider moves with the current) ---
+        const rheo = new THREE.Group();
+        rheo.position.set(2.6, TABLE_Y, -1.9);
+        const coilTex = canvasTex(1024, 64, (ctx, w, h) => {
+            ctx.fillStyle = '#efe7d6'; ctx.fillRect(0, 0, w, h);
+            for (let x = 0; x < w; x += 8) { ctx.fillStyle = '#b8743f'; ctx.fillRect(x, 0, 5, h); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x + 1, 0, 1, h); }
+        });
+        const rTube = mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.0, 32), std(0xffffff, 0.45, 0.5, { map: coilTex }));
+        rTube.rotation.z = Math.PI / 2; rTube.position.y = 0.42; rheo.add(rTube);
+        for (const x of [-1.08, 1.08]) { const e = mesh(new THREE.BoxGeometry(0.18, 0.7, 0.55), std(0x3a3f4b, 0.5)); e.position.set(x, 0.35, 0); rheo.add(e); }
+        const rRod = mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 12), M.steel); rRod.rotation.z = Math.PI / 2; rRod.position.y = 0.8; rheo.add(rRod);
+        const rSlider = mesh(new RoundedBoxGeometry(0.26, 0.22, 0.3, 2, 0.05), std(0x2b2f3a, 0.4)); rSlider.position.y = 0.73; rheo.add(rSlider);
+        const rKnob = mesh(new THREE.SphereGeometry(0.08, 16, 12), std(0xD32F2F, 0.4)); rKnob.position.y = 0.9; rSlider.add(rKnob); rKnob.position.set(0, 0.17, 0);
+        scene.add(rheo);
+        label('Rheostat', 'small', new THREE.Vector3(2.6, TABLE_Y + 1.25, -1.9));
+
+        // ================= Current flow (glowing beads) =================
+        const N_DOTS = 64;
+        const dotGeo = new THREE.SphereGeometry(0.05, 12, 10);
+        const dots = new THREE.InstancedMesh(dotGeo, M.current, N_DOTS);
+        dots.frustumCulled = false;
+        scene.add(dots);
+        let dotPhase = 0;
+        const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3();
+        function onConductor(p) { return Math.abs(p.x) < 0.01 && Math.abs(p.z) < 0.01 && p.y > TY - 0.01; }
+        function insideBox(p) { return Math.abs(p.x - 6.6) < 0.47 && Math.abs(p.z) < 0.77; }
+
+        // Big current arrows beside the wire
+        const iArrowUp = makeArrow(0xE53935, 0.04, 0.12, 0.3);
+        const iArrowLow = makeArrow(0xE53935, 0.04, 0.12, 0.3);
+        scene.add(iArrowUp, iArrowLow);
+        const iLabel = label('Current (I)', 'current big', new THREE.Vector3(-1.15, 2.6, 0));
+
+        // ================= Magnetic field lines (circles on the card) =================
+        const RINGS = [0.45, 0.8, 1.2, 1.65, 2.15, 2.7];
+        const fieldGroup = new THREE.Group(); scene.add(fieldGroup);
+        const field3dGroup = new THREE.Group(); scene.add(field3dGroup);
+        const flowGroup = new THREE.Group(); scene.add(flowGroup);
+        const ringObjs = [];
+        const coneGeo = new THREE.ConeGeometry(0.07, 0.19, 18);
+        function addRing(R, y, group, nArrows) {
+            const mat = M.field.clone();
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.016, 8, 160), mat);
+            ring.rotation.x = Math.PI / 2; ring.position.y = y;
+            group.add(ring);
+            const arrows = [];
+            for (let k = 0; k < nArrows; k++) {
+                const c = new THREE.Mesh(coneGeo, mat);
+                flowGroup.add(c);
+                arrows.push({ mesh: c, phase: (k / nArrows) * Math.PI * 2 + R });
+            }
+            ringObjs.push({ R, y, mat, arrows, is3d: group === field3dGroup });
+        }
+        RINGS.forEach((R, i) => addRing(R, 0.035, fieldGroup, i < 2 ? 3 : 4));
+        for (const y of [-0.95, 1.0, 2.35]) for (const R of [0.5, 1.0, 1.6]) addRing(R, y, field3dGroup, 2);
+        const fieldLabel = label('Magnetic field lines (B)', 'field', new THREE.Vector3(-1.9, 0.1, 1.95));
+
+        // ================= Iron filings =================
+        const NF = SMALL ? 1500 : 2700;
+        const filGeo = new THREE.BoxGeometry(0.1, 0.013, 0.02);
+        const filings = new THREE.InstancedMesh(filGeo, M.filing, NF);
+        filings.castShadow = true;
+        filings.frustumCulled = false;
+        cardGroup.add(filings);
+        const F = {
+            x: new Float32Array(NF), z: new Float32Array(NF), y: new Float32Array(NF), vy: new Float32Array(NF),
+            a: new Float32Array(NF), ta: new Float32Array(NF), tx: new Float32Array(NF), tz: new Float32Array(NF),
+            delay: new Float32Array(NF), len: new Float32Array(NF), ringJ: new Float32Array(NF), tilt: new Float32Array(NF),
+        };
+        const FY = 0.009;
+        let simTime = 0;
+        function randOnCard() {
+            let x, z; do { x = (Math.random() * 2 - 1) * (CARD - 0.12); z = (Math.random() * 2 - 1) * (CARD - 0.12); } while (Math.hypot(x, z) < 0.16);
+            return [x, z];
+        }
+        function sprinkle() {
+            for (let i = 0; i < NF; i++) {
+                const [x, z] = randOnCard();
+                F.x[i] = F.tx[i] = x; F.z[i] = F.tz[i] = z;
+                F.y[i] = 2.2 + Math.random() * 1.6; F.vy[i] = 0;
+                F.a[i] = F.ta[i] = Math.random() * Math.PI;
+                F.delay[i] = simTime + Math.random() * 1.3;
+                F.len[i] = 0.6 + Math.random() * 0.8;
+                F.ringJ[i] = (Math.random() - 0.5) * 0.05;
+                F.tilt[i] = (Math.random() - 0.5) * 0.3;
+            }
+            filings.visible = state.showFilings;
+            filingsPresent = true;
+        }
+        function clearFilings() {
+            for (let i = 0; i < NF; i++) { F.y[i] = -50; F.delay[i] = 1e9; }
+            filingsPresent = false;
+        }
+        let filingsPresent = false;
+        // ring radii the filings tend to bunch into (chains of filings)
+        const ringRadii = []; for (let k = 0; k < 40; k++) ringRadii.push(0.24 + k * 0.15 + k * k * 0.0035);
+        function nearestRing(r) { let best = ringRadii[0]; for (const rr of ringRadii) if (Math.abs(rr - r) < Math.abs(best - r)) best = rr; return best; }
+        function alignFactor(r) {
+            const I = state.on ? state.I : 0;
+            return clamp(I / (r * 2.2) - 0.2, 0, 1);
+        }
+        let shake = 0;
+        function tap() {
+            if (!filingsPresent) { toast('Sprinkle some iron filings first'); return; }
+            shake = 1;
+            for (let i = 0; i < NF; i++) {
+                if (simTime < F.delay[i]) continue;
+                const x = F.tx[i], z = F.tz[i];
+                const r = Math.hypot(x, z), phi = Math.atan2(z, x);
+                const k = alignFactor(r);
+                // tangent direction (-sin phi, cos phi) -> rotation about y
+                const tau = Math.atan2(-Math.cos(phi), -Math.sin(phi));
+                let diff = tau - F.ta[i]; diff = Math.atan2(Math.sin(2 * diff), Math.cos(2 * diff)) / 2; // filings have no head/tail
+                F.ta[i] = F.ta[i] + diff * (0.25 + 0.7 * k) * (k > 0 ? 1 : 0) + (Math.random() - 0.5) * (1 - k) * 1.3;
+                let nr = r;
+                if (k > 0) nr = r + (nearestRing(r) + F.ringJ[i] - r) * 0.5 * k;
+                const jig = 0.05 * (1 - 0.6 * k);
+                const along = (Math.random() - 0.5) * 0.06 * k;
+                let nx = Math.cos(phi) * nr + (Math.random() - 0.5) * jig - Math.sin(phi) * along;
+                let nz = Math.sin(phi) * nr + (Math.random() - 0.5) * jig + Math.cos(phi) * along;
+                if (Math.hypot(nx, nz) < 0.15) { const s = 0.15 / Math.hypot(nx, nz); nx *= s; nz *= s; }
+                F.tx[i] = clamp(nx, -CARD + 0.08, CARD - 0.08); F.tz[i] = clamp(nz, -CARD + 0.08, CARD - 0.08);
+                F.vy[i] = 0.55 + Math.random() * 0.6;
+                if (F.y[i] < FY + 0.001) F.y[i] = FY + 0.001;
+            }
+        }
+        const fe = new THREE.Euler(), fq = new THREE.Quaternion();
+        function updateFilings(dt) {
+            for (let i = 0; i < NF; i++) {
+                if (simTime < F.delay[i]) {
+                    tmpM.makeScale(0, 0, 0); filings.setMatrixAt(i, tmpM); continue;
+                }
+                if (F.y[i] > FY || F.vy[i] !== 0) {
+                    F.vy[i] -= 9.8 * dt; F.y[i] += F.vy[i] * dt;
+                    if (F.y[i] <= FY) { F.y[i] = FY; F.vy[i] = F.vy[i] < -1.2 ? -F.vy[i] * 0.18 : 0; }
+                    const s = Math.min(1, 14 * dt);
+                    F.x[i] += (F.tx[i] - F.x[i]) * s; F.z[i] += (F.tz[i] - F.z[i]) * s;
+                    F.a[i] += (F.ta[i] - F.a[i]) * s;
+                } else if (F.x[i] !== F.tx[i]) {
+                    F.x[i] = F.tx[i]; F.z[i] = F.tz[i]; F.a[i] = F.ta[i];
+                }
+                fe.set(0, F.a[i], F.y[i] > FY + 0.02 ? F.tilt[i] * 4 : F.tilt[i] * 0.1);
+                fq.setFromEuler(fe);
+                tmpP.set(F.x[i], F.y[i], F.z[i]); tmpS.set(F.len[i], 1, 1);
+                tmpM.compose(tmpP, fq, tmpS);
+                filings.setMatrixAt(i, tmpM);
+            }
+            filings.instanceMatrix.needsUpdate = true;
+        }
+
+        // ================= Compass =================
+        const compass = new THREE.Group();
+        const faceTex = canvasTex(512, 512, (ctx, w) => {
+            const c = w / 2;
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(c, c, c, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 6;
+            for (let i = 0; i < 72; i++) {
+                const a = i / 72 * Math.PI * 2; const r1 = i % 9 === 0 ? c * 0.78 : c * 0.86;
+                ctx.lineWidth = i % 9 === 0 ? 6 : 3;
+                ctx.beginPath(); ctx.moveTo(c + Math.cos(a) * c * 0.94, c + Math.sin(a) * c * 0.94); ctx.lineTo(c + Math.cos(a) * r1, c + Math.sin(a) * r1); ctx.stroke();
+            }
+            ctx.font = 'bold 80px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#C62828'; ctx.fillText('N', c, c * 0.42);
+            ctx.fillStyle = '#333'; ctx.fillText('S', c, c * 1.58); ctx.fillText('E', c * 1.58, c); ctx.fillText('W', c * 0.42, c);
+        });
+        const CR = 0.34;
+        const cBase = mesh(new THREE.CylinderGeometry(CR + 0.03, CR + 0.04, 0.07, 48), M.brass); cBase.position.y = 0.035; compass.add(cBase);
+        const cFace = mesh(new THREE.CircleGeometry(CR - 0.01, 48), std(0xffffff, 0.5, 0, { map: faceTex }), false, true);
+        cFace.rotation.x = -Math.PI / 2; cFace.position.y = 0.072; compass.add(cFace);
+        const cRing = mesh(new THREE.TorusGeometry(CR + 0.01, 0.03, 12, 64), M.brass); cRing.rotation.x = Math.PI / 2; cRing.position.y = 0.09; compass.add(cRing);
+        const needle = new THREE.Group(); needle.position.y = 0.11; compass.add(needle);
+        const nGeo = new THREE.ConeGeometry(0.055, 0.29, 4); nGeo.rotateZ(-Math.PI / 2); nGeo.translate(0.145, 0, 0); nGeo.scale(1, 0.35, 1);
+        const nRed = mesh(nGeo, std(0xE53935, 0.4, 0.1)); needle.add(nRed);
+        const nWhite = mesh(nGeo.clone(), std(0xF2F2F2, 0.4, 0.1)); nWhite.rotation.y = Math.PI; needle.add(nWhite);
+        needle.add(mesh(new THREE.SphereGeometry(0.03, 12, 10), M.brass));
+        const cGlass = mesh(new THREE.SphereGeometry(CR, 40, 12, 0, Math.PI * 2, 0, Math.PI * 0.32), M.glass, false);
+        cGlass.scale.y = 0.55; cGlass.position.y = 0.03; compass.add(cGlass);
+        const cPick = new THREE.Mesh(new THREE.CylinderGeometry(CR + 0.15, CR + 0.15, 0.4, 20), new THREE.MeshBasicMaterial({ visible: false }));
+        cPick.position.y = 0.15; compass.add(cPick);
+        compass.position.set(1.05, 0, 0.75);
+        scene.add(compass);
+        const compassLabel = label('Compass (drag me)', 'small', new THREE.Vector3(0, 0.55, 0), compass);
+        let needleAng = Math.PI / 2, needleVel = 0; // +x local = needle N; rotation.y = pi/2 points to -z (North)
+        const B_EARTH = 0.7;
+        function fieldAt(x, z) {
+            const r = Math.max(0.15, Math.hypot(x, z));
+            const I = state.on ? state.I : 0;
+            const mag = I / r;
+            const rx = x / r, rz = z / r;
+            return { bx: state.dir * rz * mag, bz: -state.dir * rx * mag, mag, r };
+        }
+
+        // ================= Right hand (rigged model, posed joint by joint) =================
+        // `hand` is a pivot on the wire; in its frame the wire is the y axis and "current up" is +y.
+        // Reversing the current turns the pivot over (a rotation, so it stays a right hand).
+        const hand = new THREE.Group();
+        hand.position.set(0, 1.75, 0);
+        scene.add(hand);
+        const handInner = new THREE.Group(); hand.add(handInner);   // slides in/out along +x
+        let rightHand = null, handOpenX = 1.0, handCurl = 1;
+        const thumbArrow = makeArrow(0xE53935, 0.035, 0.11, 0.26);
+        handInner.add(thumbArrow);
+        const curlMat = std(0x1E88E5, 0.35, 0.05, { emissive: 0x1E88E5, emissiveIntensity: 0.3 });
+        const curlR = 0.5;
+        const curlCurve = new THREE.CatmullRomCurve3(Array.from({ length: 40 }, (_, k) => {
+            const ang = -0.55 - (k / 39) * 4.4; return new THREE.Vector3(curlR * Math.cos(ang), -0.05, curlR * Math.sin(ang));
+        }));
+        const curl = mesh(new THREE.TubeGeometry(curlCurve, 80, 0.03, 10, false), curlMat); handInner.add(curl);
+        const curlHead = mesh(new THREE.ConeGeometry(0.09, 0.24, 20), curlMat);
+        const ce = curlCurve.getPoint(1), ct = curlCurve.getTangent(1);
+        curlHead.position.copy(ce).addScaledVector(ct, 0.09); curlHead.quaternion.setFromUnitVectors(UP, ct);
+        handInner.add(curlHead);
+        const hlThumb = label('&#x1F44D; Thumb &rarr; Current (I)', 'current', new THREE.Vector3(0.55, 1.2, 0), handInner);
+        const hlFing = label('&#x270A; Curled fingers &rarr; Field (B)', 'field', new THREE.Vector3(-0.9, -0.4, 0.55), handInner);
+        loadHand('models/right.glb', 'right').then((h) => {
+            rightHand = h;
+            h.addSleeve(0x3F6FD8, 0.05);
+            h.setPose(POSES.grip);
+            const g = h.gripAxis();
+            // scale so the closed fist fits snugly round the wire (finger thickness ~0.9 cm in model units)
+            const sc = (WIRE_R + 0.012) / Math.max(0.006, g.radius - 0.0092);
+            // hand frame (wrist direction, grip axis, third) -> world (+x, +y, +z)
+            const w = h.fwd.clone().negate(); w.addScaledVector(g.axis, -w.dot(g.axis)).normalize();
+            const basis = new THREE.Matrix4().makeBasis(w, g.axis, new THREE.Vector3().crossVectors(w, g.axis));
+            h.root.quaternion.setFromRotationMatrix(basis).invert();
+            h.root.scale.setScalar(sc);
+            h.root.position.copy(g.center).multiplyScalar(-sc).applyQuaternion(h.root.quaternion);
+            handInner.add(h.root);
+            // thumb arrow starts just beyond the thumb tip, along the wire
+            const tip = h.fingerTip('thumb').multiplyScalar(sc).applyQuaternion(h.root.quaternion).add(h.root.position);
+            setArrow(thumbArrow, new THREE.Vector3(tip.x, tip.y + 0.12, tip.z), UP, 0.6);
+            hlThumb.position.set(tip.x + 0.45, tip.y + 0.55, tip.z);
+            h.setPose(state.showHand ? POSES.grip : POSES.open);
+        }).catch((e) => console.error('hand model failed to load', e));
+        hand.visible = false;
+        let handAnim = null; // {t, from, to}
+
+        // ================= State =================
+        const state = {
+            on: false, I: 3, dir: 1,
+            showFieldLines: true, showFieldFlow: true, showField3d: false, showCurrentFlow: true,
+            showHand: false, showCompass: true, showFilings: true, showLabels: true, spin: false,
+            autoTap: false,
+        };
+        let Idisp = 0; // smoothed current for meter / flow
+        let fieldVis = 0; // smoothed 0..1 for field visibility
+
+        // ================= UI wiring =================
+        const keyEl = $('#key'), curEl = $('#current');
+        function setOn(v) {
+            state.on = v; keyEl.checked = v;
+            $('#key-state').textContent = v ? 'ON' : 'OFF'; $('#key-state').classList.toggle('on', v);
+        }
+        keyEl.addEventListener('change', () => setOn(keyEl.checked));
+        function setI(v) { state.I = v; curEl.value = v; $('#current-val').textContent = v.toFixed(1) + ' A'; }
+        curEl.addEventListener('input', () => setI(parseFloat(curEl.value)));
+        function setDir(d) {
+            if (d === state.dir) return;
+            state.dir = d;
+            $$('#dir-seg button').forEach(b => b.classList.toggle('on', +b.dataset.dir === d));
+            batteryTurn = { t: 0, from: battery.rotation.y, to: d === 1 ? 0 : Math.PI };
+            if (state.showHand) flipHand();
+        }
+        $$('#dir-seg button').forEach(b => b.addEventListener('click', () => setDir(+b.dataset.dir)));
+        let batteryTurn = null;
+
+        function setShow(key, v) {
+            const map = { fieldLines: 'showFieldLines', fieldFlow: 'showFieldFlow', field3d: 'showField3d', currentFlow: 'showCurrentFlow',
+                hand: 'showHand', compass: 'showCompass', filings: 'showFilings', labels: 'showLabels', spin: 'spin' };
+            const prop = map[key]; const old = state[prop]; state[prop] = v;
+            const chip = $(`.chip[data-show="${key}"]`); if (chip) chip.setAttribute('aria-pressed', String(v));
+            if (key === 'hand' && v && !old) { hand.visible = true; handAnim = { t: 0, mode: 'grip' }; }
+            if (key === 'hand' && !v) hand.visible = false;
+            if (key === 'compass') compass.visible = v;
+            if (key === 'filings') filings.visible = v;
+            if (key === 'labels') stageEl.classList.toggle('labels-off', !v);
+            if (key === 'spin') controls.autoRotate = v;
+        }
+        $$('.chip').forEach(c => c.addEventListener('click', () => setShow(c.dataset.show, c.getAttribute('aria-pressed') !== 'true')));
+
+        $('#sprinkle').addEventListener('click', () => sprinkle());
+        $('#tap').addEventListener('click', () => tap());
+        $('#clear').addEventListener('click', () => clearFilings());
+        $('#autotap').addEventListener('change', (e) => { state.autoTap = e.target.checked; });
+
+        function flipHand() { handAnim = { t: 0, mode: 'flip' }; }
+
+        // Toast
+        let toastT = 0;
+        function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); toastT = 2.2; }
+
+        // Theme
+        function applyTheme(t) {
+            document.documentElement.dataset.theme = t;
+            try { localStorage.setItem('emag-theme', t); } catch (e) {}
+            $('#theme-btn').textContent = t === 'dark' ? '☀️' : '🌙';
+            const dark = t === 'dark';
+            M_wood.color.set(dark ? 0x8a6d55 : 0xffffff);
+            M.field.color.set(dark ? 0x5AB0FF : 0x1E88E5);
+            ringObjs.forEach(o => o.mat.color.copy(M.field.color));
+            curlMat.color.copy(M.field.color);
+            scene.environmentIntensity = dark ? 0.55 : 0.75;
+        }
+        applyTheme(document.documentElement.dataset.theme);
+
+        // keep the active tab visible on narrow screens
+        { const at = document.querySelector('.tab.active'); const tb = document.querySelector('.tabs'); if (at && tb && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = at.offsetLeft - (tb.clientWidth - at.offsetWidth) / 2; }
+        $('#theme-btn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+        $('#fs-btn').addEventListener('click', () => {
+            const lab = $('#lab');
+            if (!document.fullscreenElement) (lab.requestFullscreen ? lab.requestFullscreen() : lab.webkitRequestFullscreen && lab.webkitRequestFullscreen());
+            else document.exitFullscreen && document.exitFullscreen();
+        });
+
+        // ================= Camera views =================
+        const VIEWS = {
+            '3d': { pos: [6.2, 5.4, 8.4], tgt: [1.4, 0.5, 0] },
+            top: { pos: [0, 11.4, 0.95], tgt: [0, 0, 0.93] },
+            side: { pos: [0.6, 1.4, 9.6], tgt: [0.6, 0.9, 0] },
+            hand: { pos: [2.6, 3.0, 3.6], tgt: [0.1, 1.6, 0] },
+        };
+        let camTween = null;
+        function goView(name) {
+            const v = VIEWS[name]; if (!v) return;
+            if (name === 'hand' && !state.showHand) setShow('hand', true);
+            camTween = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...v.pos), t1: new THREE.Vector3(...v.tgt) };
+            $$('.view-btn').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+        }
+        $$('.view-btn').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
+
+        // ================= Compass dragging =================
+        const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+        const cardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        let dragging = false, compassTween = null;
+        function setNdc(e) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
+        function placeCompass(x, z) {
+            const r = Math.hypot(x, z);
+            if (r < 0.5) { const s = 0.5 / Math.max(r, 1e-3); x *= s; z *= s; }
+            compass.position.x = clamp(x, -CARD + CR + 0.05, CARD - CR - 0.05);
+            compass.position.z = clamp(z, -CARD + CR + 0.05, CARD - CR - 0.05);
+        }
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            if (!state.showCompass) return;
+            setNdc(e); ray.setFromCamera(ndc, camera);
+            if (ray.intersectObject(cPick, false).length) {
+                e.stopImmediatePropagation();
+                dragging = true; controls.enabled = false; compassTween = null;
+                renderer.domElement.setPointerCapture(e.pointerId);
+            }
+        }, { capture: true });
+        renderer.domElement.addEventListener('pointermove', (e) => {
+            if (!dragging) {
+                if (state.showCompass && e.pointerType === 'mouse') { setNdc(e); ray.setFromCamera(ndc, camera); renderer.domElement.style.cursor = ray.intersectObject(cPick, false).length ? 'grab' : ''; }
+                return;
+            }
+            setNdc(e); ray.setFromCamera(ndc, camera);
+            const hit = new THREE.Vector3();
+            if (ray.ray.intersectPlane(cardPlane, hit)) placeCompass(hit.x, hit.z);
+            renderer.domElement.style.cursor = 'grabbing';
+        });
+        const endDrag = () => { if (dragging) { dragging = false; controls.enabled = true; renderer.domElement.style.cursor = ''; } };
+        renderer.domElement.addEventListener('pointerup', endDrag);
+        renderer.domElement.addEventListener('pointercancel', endDrag);
+
+        // ================= Guided tour =================
+        const steps = [
+            { title: 'Meet the set-up', text: 'A thick copper wire passes straight through a flat card. Iron filings are sprinkled on the card. The plug key is OFF, so no current flows yet.',
+              run() { setOn(false); setI(3); setDir(1); sprinkle(); setShow('fieldLines', false); setShow('fieldFlow', false); setShow('field3d', false); setShow('hand', false); setShow('compass', false); goView('3d'); } },
+            { title: 'Tap the card with no current', text: 'We tap the card gently. The filings only jiggle about. With no current, nothing special happens.',
+              run() { setOn(false); goView('top'); setShow('hand', false); setShow('fieldLines', false); setShow('fieldFlow', false); queueTaps(3); } },
+            { title: 'Switch ON and tap again', text: 'Now current flows up the wire. Watch the filings as we tap: they arrange themselves in circles around the wire!',
+              run() { setI(4); setOn(true); setDir(1); goView('top'); setShow('fieldLines', false); setShow('fieldFlow', false); setShow('hand', false); queueTaps(6); } },
+            { title: 'The circles are magnetic field lines', text: 'The rings of filings show the magnetic field lines. They are concentric circles with the wire at the centre, and they exist all along the wire, not just on the card.',
+              run() { setOn(true); setShow('fieldLines', true); setShow('fieldFlow', true); setShow('field3d', true); setShow('hand', false); goView('3d'); } },
+            { title: 'Which way does the field go?', text: 'Place a compass on the card. Its north pole points along the field line. Seen from the top, with current flowing up, the field goes anticlockwise.',
+              run() { setOn(true); setDir(1); setShow('field3d', false); setShow('compass', true); moveCompassTo(1.0, 0.7); goView('top'); } },
+            { title: 'The Right-Hand Thumb Rule', text: 'Hold the wire in your right hand with your thumb pointing along the current. Your curled fingers show the direction of the magnetic field.',
+              run() { setOn(true); setDir(1); setShow('hand', true); setShow('fieldLines', true); setShow('fieldFlow', true); goView('hand'); } },
+            { title: 'Reverse the current', text: 'Now the current flows downwards. Point the thumb down and the fingers curl clockwise. The compass needle swings the other way. The filings still make the same circles: they show the shape, not the direction.',
+              run() { setOn(true); setShow('hand', true); setDir(-1); goView('3d'); } },
+            { title: 'Stronger or weaker?', text: 'More current gives a stronger field, so the needle turns more. Farther from the wire the field is weaker, so the needle turns less and points back towards North.',
+              run() { setOn(true); setShow('hand', false); setShow('compass', true); setI(5); goView('top'); moveCompassTo(0.75, 0.45); setTimeout(() => { if (guideIdx === 7) moveCompassTo(2.35, 1.6); }, 2300); } },
+        ];
+        let guideIdx = -1, tapQueue = 0, tapTimer = 0;
+        function queueTaps(n) { tapQueue = n; tapTimer = 0.9; }
+        function moveCompassTo(x, z) { compassTween = { t: 0, from: compass.position.clone(), to: new THREE.Vector3(x, 0, z) }; }
+        const dotsEl = $('#g-dots'); steps.forEach(() => dotsEl.appendChild(document.createElement('i')));
+        function showStep(i) {
+            guideIdx = clamp(i, 0, steps.length - 1);
+            const s = steps[guideIdx];
+            $('#g-step').textContent = `Step ${guideIdx + 1} of ${steps.length}`;
+            $('#g-title').textContent = s.title; $('#g-text').textContent = s.text;
+            [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === guideIdx));
+            $('#g-prev').disabled = guideIdx === 0;
+            $('#g-next').textContent = guideIdx === steps.length - 1 ? 'Finish ✔' : 'Next ▶';
+            $('#guide').classList.add('show'); stageEl.classList.add('guide-on');
+            s.run();
+        }
+        function closeGuide() { $('#guide').classList.remove('show'); stageEl.classList.remove('guide-on'); guideIdx = -1; }
+        $('#guide-start').addEventListener('click', () => showStep(0));
+        $('#g-next').addEventListener('click', () => guideIdx >= steps.length - 1 ? closeGuide() : showStep(guideIdx + 1));
+        $('#g-prev').addEventListener('click', () => showStep(guideIdx - 1));
+        $('#g-close').addEventListener('click', closeGuide);
+
+        const DOCK = {
+            key: () => setOn(!state.on), dir: () => setDir(-state.dir), tap: () => tap(),
+            hand: () => setShow('hand', !state.showHand), tour: () => showStep(0),
+        };
+        function DOCK_SYNC() {
+            $('#d-key').classList.toggle('on', state.on); $('#d-key').innerHTML = state.on ? '&#x26A1; Switch OFF' : '&#x26A1; Switch ON';
+            $('#d-dir').innerHTML = state.dir > 0 ? '&#x2B06; Current up &middot; reverse' : '&#x2B07; Current down &middot; reverse';
+            $('#d-hand').classList.toggle('pick', state.showHand);
+        }
+
+        // ================= Present / Explore mode =================
+        function setPresent(v) {
+            document.body.classList.toggle('present', v);
+            $('#mode-btn').innerHTML = v ? '&#x1F527; Explore' : '&#x1F393; Present';
+            $('#mode-btn').title = v ? 'Show all the controls' : 'Clean full-screen view for teaching';
+            try { localStorage.setItem('emag-mode', v ? 'present' : 'explore'); } catch (e) {}
+            setTimeout(resize, 30);
+        }
+        $('#mode-btn').addEventListener('click', () => setPresent(!document.body.classList.contains('present')));
+        setPresent((() => { try { return localStorage.getItem('emag-mode') !== 'explore'; } catch (e) { return true; } })());
+        $$('.dock [data-act]').forEach((b) => b.addEventListener('click', () => DOCK[b.dataset.act]()));
+        setInterval(() => { DOCK_SYNC(); }, 150);
+
+        // ================= Keyboard =================
+        addEventListener('keydown', (e) => {
+            if (e.target.closest && e.target.closest('input, textarea, select')) return;
+            const k = e.key.toLowerCase();
+            if (k === ' ' ) { if (e.target.closest && e.target.closest('button, a')) return; e.preventDefault(); setOn(!state.on); }
+            else if (k === 'r') setDir(-state.dir);
+            else if (k === 't') tap();
+            else if (k === 'h') setShow('hand', !state.showHand);
+            else if (k === 'f') { const v = !state.showFieldLines; setShow('fieldLines', v); setShow('fieldFlow', v); }
+            else if (k === 'c') setShow('compass', !state.showCompass);
+            else if (k === 'l') setShow('labels', !state.showLabels);
+            else if (k === '1') goView('3d'); else if (k === '2') goView('top'); else if (k === '3') goView('side'); else if (k === '4') goView('hand');
+            else if (e.key === 'ArrowRight' && guideIdx >= 0) { guideIdx >= steps.length - 1 ? closeGuide() : showStep(guideIdx + 1); }
+            else if (e.key === 'ArrowLeft' && guideIdx > 0) showStep(guideIdx - 1);
+            else if (e.key === 'Escape') closeGuide();
+        });
+
+        // ================= Resize =================
+        function resize() {
+            const w = host.clientWidth, h = host.clientHeight;
+            if (!w || !h) return;
+            renderer.setSize(w, h); labelRenderer.setSize(w, h);
+            camera.aspect = w / h;
+            camera.fov = w / h < 1 ? 55 : 40;
+            camera.updateProjectionMatrix();
+        }
+        new ResizeObserver(resize).observe(host);
+        resize();
+
+        // ================= Main loop =================
+        const clock = new THREE.Clock();
+        let infoT = 0;
+        function frame() {
+            requestAnimationFrame(frame);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            step(dt);
+            controls.update();
+            renderer.render(scene, camera);
+            for (const l of labels) l.visible = l.userData.show !== false && chainVisible(l.parent);
+            labelRenderer.render(scene, camera);
+        }
+        const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
+        function step(dt) {
+            simTime += dt;
+            const Itarget = state.on ? state.I : 0;
+            Idisp += (Itarget - Idisp) * Math.min(1, dt * 4);
+            fieldVis += ((state.on ? 1 : 0) - fieldVis) * Math.min(1, dt * 3);
+
+            // camera tween
+            if (camTween) {
+                camTween.t = Math.min(1, camTween.t + dt / 1.1); const e = ease(camTween.t);
+                camera.position.lerpVectors(camTween.p0, camTween.p1, e); controls.target.lerpVectors(camTween.t0, camTween.t1, e);
+                if (camTween.t >= 1) camTween = null;
+            }
+            // battery turn (swapping the connections)
+            if (batteryTurn) {
+                batteryTurn.t = Math.min(1, batteryTurn.t + dt / 0.8);
+                battery.rotation.y = lerp(batteryTurn.from, batteryTurn.to, ease(batteryTurn.t));
+                battery.position.y = TABLE_Y + Math.sin(batteryTurn.t * Math.PI) * 0.35;
+                if (batteryTurn.t >= 1) batteryTurn = null;
+            }
+            // plug key
+            plug.position.y += ((state.on ? 0.12 : 0.62) - plug.position.y) * Math.min(1, dt * 10);
+            plug.rotation.z = state.on ? 0 : 0.25;
+            // rheostat slider follows current
+            rSlider.position.x += (lerp(0.85, -0.85, (state.I - 0.5) / 4.5) - rSlider.position.x) * Math.min(1, dt * 6);
+            // ammeter
+            if (Math.abs(Idisp - (drawDial.last || 0)) > 0.005) { drawDial(Idisp); drawDial.last = Idisp; }
+
+            // current beads
+            dotPhase += dt * state.dir * (0.03 + Idisp * 0.05);
+            const showDots = state.showCurrentFlow && Idisp > 0.05;
+            dots.visible = showDots;
+            if (showDots) {
+                for (let i = 0; i < N_DOTS; i++) {
+                    let u = ((i / N_DOTS + dotPhase) % 1 + 1) % 1;
+                    const p = loopPts[Math.floor(u * LOOP_N)];
+                    let s = onConductor(p) ? 2.15 : 0.85;
+                    if (insideBox(p)) s = 0;
+                    tmpS.set(s, s, s); tmpM.compose(p, tmpQ.identity(), tmpS); dots.setMatrixAt(i, tmpM);
+                }
+                dots.instanceMatrix.needsUpdate = true;
+            }
+            // current arrows beside the wire
+            const iVis = clamp(Idisp / 1.2, 0, 1);
+            const dirV = tmpV.set(0, state.dir, 0);
+            setArrow(iArrowUp, new THREE.Vector3(-0.36, state.dir > 0 ? 2.1 : 2.95, 0), dirV, 0.85 * iVis);
+            setArrow(iArrowLow, new THREE.Vector3(-0.36, state.dir > 0 ? -1.45 : -0.3, 0), dirV, 1.05 * iVis);
+            iLabel.userData.show = iVis > 0.3;
+
+            // field lines
+            const showRings = state.showFieldLines && fieldVis > 0.02;
+            fieldGroup.visible = showRings;
+            field3dGroup.visible = showRings && state.showField3d;
+            flowGroup.visible = state.showFieldFlow && fieldVis > 0.02;
+            fieldLabel.userData.show = showRings;
+            for (const o of ringObjs) {
+                const strength = clamp((Idisp / o.R) / 2.2, 0.12, 1);
+                o.mat.opacity = fieldVis * (0.25 + 0.75 * strength) * (o.is3d ? 0.75 : 1);
+                const show3d = !o.is3d || state.showField3d;
+                const w = (0.25 + Idisp * 0.35) / o.R; // angular speed
+                for (const a of o.arrows) {
+                    a.mesh.visible = show3d && (o.is3d ? state.showFieldLines : true);
+                    a.phase -= state.dir * w * dt;
+                    const ang = a.phase;
+                    a.mesh.position.set(o.R * Math.cos(ang), o.y, o.R * Math.sin(ang));
+                    // field direction: dir * (sin, 0, -cos)
+                    tmpV2.set(state.dir * Math.sin(ang), 0, -state.dir * Math.cos(ang));
+                    a.mesh.quaternion.setFromUnitVectors(UP, tmpV2);
+                    const sc = 0.75 + 0.5 * clamp(Idisp / o.R / 3, 0, 1);
+                    a.mesh.scale.setScalar(sc);
+                }
+            }
+
+            // filings
+            if (state.autoTap) { tapTimer -= dt; if (tapTimer <= 0) { tap(); tapTimer = 0.55; } }
+            if (tapQueue > 0) { tapTimer -= dt; if (tapTimer <= 0) { tap(); tapQueue--; tapTimer = 0.6; } }
+            shake = Math.max(0, shake - dt * 5);
+            cardGroup.position.y = Math.sin(simTime * 60) * 0.025 * shake;
+            updateFilings(dt);
+
+            // compass
+            if (compassTween) {
+                compassTween.t = Math.min(1, compassTween.t + dt / 1.6); const e = ease(compassTween.t);
+                placeCompass(lerp(compassTween.from.x, compassTween.to.x, e), lerp(compassTween.from.z, compassTween.to.z, e));
+                if (compassTween.t >= 1) compassTween = null;
+            }
+            const B = fieldAt(compass.position.x, compass.position.z);
+            const bx = B.bx, bz = B.bz - B_EARTH; // Earth's field points to North (-z)
+            const target = Math.atan2(-bz, bx);
+            const acc = 38 * wrapPi(target - needleAng) - 6 * needleVel;
+            needleVel += acc * dt; needleAng += needleVel * dt;
+            needle.rotation.y = needleAng;
+
+            // hand animation
+            if (handAnim) {
+                handAnim.t = Math.min(1, handAnim.t + dt / (handAnim.mode === 'flip' ? 1.8 : 1.4));
+                const t = handAnim.t;
+                const curlTo = (k) => { handCurl = k; if (rightHand) rightHand.setPose(lerpPose(POSES.open, POSES.grip, k)); };
+                if (handAnim.mode === 'grip') {
+                    // open hand comes in, then the fingers close one after another round the wire
+                    hand.rotation.x = state.dir > 0 ? 0 : Math.PI;
+                    handInner.position.x = lerp(handOpenX, 0, ease(clamp(t / 0.4, 0, 1)));
+                    curlTo(ease(clamp((t - 0.4) / 0.6, 0, 1)));
+                } else {
+                    // let go, move out, turn over, come back and grip again
+                    if (t < 0.3) { const k = ease(t / 0.3); curlTo(1 - k); handInner.position.x = lerp(0, handOpenX, k); }
+                    else if (t < 0.6) { const k = ease((t - 0.3) / 0.3); hand.rotation.x = state.dir > 0 ? lerp(Math.PI, 0, k) : lerp(0, Math.PI, k); }
+                    else { const k = ease((t - 0.6) / 0.4); hand.rotation.x = state.dir > 0 ? 0 : Math.PI; handInner.position.x = lerp(handOpenX, 0, ease(clamp(k / 0.5, 0, 1))); curlTo(ease(clamp((k - 0.35) / 0.65, 0, 1))); }
+                }
+                const showFx = handCurl > 0.85;
+                thumbArrow.visible = curl.visible = curlHead.visible = showFx;
+                hlThumb.userData.show = hlFing.userData.show = showFx;
+                if (handAnim.t >= 1) { handAnim = null; handInner.position.x = 0; curlTo(1); hand.rotation.x = state.dir > 0 ? 0 : Math.PI; }
+            }
+
+            // toast
+            if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('#toast').classList.remove('show'); }
+
+            // info panel (throttled)
+            infoT -= dt;
+            if (infoT <= 0) {
+                infoT = 0.12;
+                $('#i-current').textContent = (state.on ? state.I.toFixed(1) : '0') + ' A';
+                $('#i-dir').innerHTML = state.dir > 0 ? 'Upward &#x2B06;' : 'Downward &#x2B07;';
+                $('#i-field').innerHTML = !state.on ? '<span class="t-muted">no field</span>' : (state.dir > 0 ? 'Anticlockwise &#x27F2;' : 'Clockwise &#x27F3;');
+                $('#i-dist').textContent = (B.r * 5).toFixed(1) + ' cm';
+                const rel = clamp(B.mag / 8, 0, 1);
+                $('#i-strength').textContent = !state.on ? '0' : rel > 0.6 ? 'Strong' : rel > 0.25 ? 'Medium' : 'Weak';
+                $('#i-meter').style.width = (rel * 100).toFixed(0) + '%';
+                const fromN = Math.abs(wrapPi(needleAng - Math.PI / 2)) * 180 / Math.PI;
+                $('#i-needle').textContent = fromN.toFixed(0) + '°';
+            }
+        }
+
+        // ================= Quiz =================
+        const QUIZ = [
+            { q: 'Current flows vertically UPWARD through a wire passing through a horizontal card. Seen from above, the magnetic field lines go…',
+              opts: ['Clockwise', 'Anticlockwise', 'Straight out from the wire', 'There is no field'], a: 1,
+              why: 'Thumb up (current), fingers curl anticlockwise when you look down from the top. Try it in the simulation with the Top view.' },
+            { q: 'You reverse the direction of current. What happens to the iron filings pattern?',
+              opts: ['The circles disappear', 'Same circles, but the field direction reverses', 'The circles become straight lines', 'The circles get bigger'], a: 1,
+              why: 'Filings only show the shape of the field. The compass needle shows that the direction has reversed.' },
+            { q: 'A compass is moved farther away from the wire (same current). Its deflection…',
+              opts: ['Increases', 'Decreases', 'Stays the same', 'Becomes zero at once'], a: 1,
+              why: 'The magnetic field of a straight wire becomes weaker as the distance from the wire increases.' },
+            { q: 'A horizontal power line carries current from EAST to WEST. What is the direction of the magnetic field at a point directly BELOW it?',
+              opts: ['North', 'South', 'East', 'West'], a: 1,
+              why: 'Point your right thumb towards the west. Below the wire your fingers point towards the south (and above the wire, towards the north).' },
+        ];
+        const quizEl = $('#quiz'); let answered = 0, correct = 0;
+        QUIZ.forEach((item, qi) => {
+            const box = document.createElement('div'); box.className = 'q';
+            box.innerHTML = `<h4>${qi + 1}. ${item.q}</h4><div class="opts"></div><div class="why"></div>`;
+            const opts = box.querySelector('.opts');
+            item.opts.forEach((o, oi) => {
+                const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+                b.addEventListener('click', () => {
+                    if (box.dataset.done) return; box.dataset.done = '1'; answered++;
+                    const ok = oi === item.a; if (ok) correct++;
+                    b.classList.add(ok ? 'right' : 'wrong'); opts.children[item.a].classList.add('right');
+                    const why = box.querySelector('.why'); why.innerHTML = (ok ? '<span class="t-good">✔ Correct!</span> ' : '<span class="t-bad">✘ Not quite.</span> ') + item.why; why.classList.add('show');
+                    if (answered === QUIZ.length) $('#score').textContent = `You got ${correct} out of ${QUIZ.length}! ${correct === QUIZ.length ? '🎉 Excellent!' : 'Try the simulation again and have another look.'}`;
+                });
+                opts.appendChild(b);
+            });
+            quizEl.appendChild(box);
+        });
+
+        // ================= Start =================
+        sprinkle();
+        setI(3); setOn(false);
+        frame();
+        window.TRULE = { state, tap, sprinkle, setOn, setDir, setI, setShow, goView, showStep, step, compass, F, NF };
+    </script>
+</body>
+</html>
