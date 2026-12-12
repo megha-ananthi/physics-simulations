@@ -13,7 +13,7 @@ Interactive physics simulations demonstrating the **Magnetic**, **Heating**, and
 | # | Experiment | Effect | Description |
 |---|-----------|--------|-------------|
 | 1 | **Oersted's Compass** | Magnetic | Drag a compass around a current-carrying wire to see how the needle aligns with circular magnetic field lines |
-| 2 | **Iron Nail Electromagnet** | Magnetic | Control voltage and coil turns to pick up paper clips with an electromagnet |
+| 2 | **Iron Nail Electromagnet** | Magnetic | Control voltage and coil turns to pick up paper clips with an electromagnet. Two more tabs: **Right-Hand Thumb Rule** (tap iron filings into circles round a wire, drag a compass, see a 3D right hand grip the wire) and **Fleming's Left-Hand Rule** (a rod swings between horseshoe or bar magnets; flip the magnet, reverse the current, explore the angle, see a 3D left hand and F = BIL sin θ) |
 | 3 | **Nichrome Wire Heater** | Heating | Watch a wire glow red-hot with adjustable voltage and a thermal camera toggle |
 | 4 | **Lemon Battery** | Chemical | Connect lemons in series to generate enough voltage to light an LED |
 | 5 | **Voltaic Cell** | Chemical | Choose electrode metals and watch reactivity difference create electricity to light a bulb |
@@ -71,6 +71,9 @@ physics-simulations/
 ├── experiments/
 │   ├── oersted.html              # Experiment 1: Oersted's Compass
 │   ├── electromagnet.html        # Experiment 2: Iron Nail Electromagnet
+│   ├── electromagnet/            # Extra tabs of Experiment 2 (Three.js, light/dark theme)
+│   │   ├── thumb-rule.html       # Right-Hand Thumb Rule with iron filings + compass
+│   │   └── fleming.html          # Fleming's Left-Hand Rule: swinging rod + angle explorer
 │   ├── heating.html              # Experiment 3: Nichrome Wire Heater
 │   ├── lemon-battery.html        # Experiment 4: Lemon Battery
 │   ├── voltaic-cell.html         # Experiment 5: Voltaic Cell

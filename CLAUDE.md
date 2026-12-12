@@ -41,6 +41,9 @@ physics-simulations/
 ├── experiments/
 │   ├── oersted.html                # Exp 1: Oersted's Compass (Magnetic Effect)
 │   ├── electromagnet.html          # Exp 2: Iron Nail Electromagnet (Magnetic Effect)
+│   ├── electromagnet/              # Extra tabs of Exp 2 (Three.js, light/dark theme, shared tab strip)
+│   │   ├── thumb-rule.html         # Right-Hand Thumb Rule: iron filings, draggable compass, 3D right hand
+│   │   └── fleming.html            # Fleming's Left-Hand Rule: swinging rod, horseshoe/bar magnets, angle explorer
 │   ├── heating.html                # Exp 3: Nichrome Wire Heating (Heating Effect)
 │   ├── lemon-battery.html          # Exp 4: Lemon Battery (Chemical Effect)
 │   ├── voltaic-cell.html           # Exp 5: Voltaic Cell (Chemical Effect)
@@ -214,6 +217,37 @@ controls.enableDamping = true;
 
 **Controls**: Voltage slider (1-10V), Coil Turns slider (2-10), Power switch
 **Info panel**: Voltage, Coil Turns, Clips Picked, Status
+
+### Experiment 2 tabs: the hand rules (`experiments/electromagnet/`)
+`electromagnet.html`, `electromagnet/thumb-rule.html` and `electromagnet/fleming.html` share one **tab strip** in a
+top bar (keep the three copies in step) and one **light/dark theme**: `localStorage` key `emag-theme` (`light`
+default, because dark scenes wash out on projectors), applied by an inline `<script>` in `<head>` before paint.
+The two hand-rule pages are Three.js but use a different layout from the older experiments: a sticky top bar, a
+`.stage` (3D + HUD overlays: info panel, camera-view buttons, guided-tour card, toast) beside a `.side` column of
+control cards, then "What is happening?" cards and a quiz below. Their `<style>` blocks are identical apart from
+Fleming's extra block at the end — copy changes to both. Shared conventions:
+- Quantity colours everywhere: current **I red** `#E53935`, field **B blue** `#1E88E5`, force **F amber** `#F5A300`.
+- 3D labels are `CSS2DObject`s made with `label()`; set `obj.userData.show = false` to hide one (the frame loop
+  also hides labels whose parents are hidden). The "Labels" chip hides them all with `.labels-off`.
+- Each page has a guided tour (`steps[]`, each with `run()` that sets the scene) and keyboard shortcuts.
+- Test hooks: `window.TRULE` / `window.FLEM`; call `step(dt)` in a loop to advance the physics (the headless
+  browser throttles animation frames).
+
+**thumb-rule.html**: vertical copper wire through a card (`TABLE_Y = -1.6`, card top at `y = 0`). Field of the
+wire at (x, z) is `dir * (r̂z, 0, -r̂x) * I / r`; the compass adds Earth's field (North = `-z`) so it points North
+with no current and deflects less with distance. ~2700 instanced iron filings: `tap()` turns each towards the
+tangent by `alignFactor(r) = clamp(I/(2.2r) - 0.2)` and nudges it into ring radii, so circles form near the wire
+first. The right hand is built from tubes in a canonical "current up" pose and rotated by π about x for
+"down" (a rotation keeps it a right hand); `buildFingers(progress)` animates the grip.
+
+**fleming.html**: rod AB lies along z (A at the front), hangs from a pivot at `PIVOT_Y` and swings about z.
+`Fx = -dir * fieldDir * B I L` (F = I × B with I along +z for B→A and B along +y when N is below). This matches
+the textbook activity: field up, current B→A → rod moves left. Swing equation is a damped pendulum with
+`MG = 0.385 N`; `psi` is clamped so the rod never hits the magnet. Flipping the magnet runs a choreography
+(slide out → lift → turn over → lower → slide back) and the force is zero while the magnet is away
+(`magnetInPlace`). The **Angle explorer** mode rotates a rod between two pole slabs to show F ∝ sin θ. The left
+hand is built with first finger +x, second finger +y, thumb -z, and oriented with a basis matrix whose columns
+are (B, I⊥, -F).
 
 ### Experiment 3: Nichrome Wire Heater (`experiments/heating.html`)
 **Effect**: Heating
