@@ -542,7 +542,7 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius
   .topbar .btn, .topbar .seg-btn, .btn-lesson { min-height: 40px; } .topbar .seg { border-width: 1px; } .st-dock .ctrl-label { flex-wrap: nowrap; } .st-dock .ctrl-range .ctrl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .st-dock .ctrl-val { white-space: nowrap; font-size: 0.85rem; } .st-dock .ctrl-range input { height: 30px; }
   .st-dock label.ctrl-check { white-space: nowrap; } .st-band { max-height: 44px; overflow: hidden; } .st-big { font-size: 1.15rem; flex-wrap: nowrap; }
   .st-dock { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 0.25rem 0.4rem; } .st-dock > * { flex-shrink: 0; } .st-dock .btn,   .st-dock .seg-btn, .st-dock label.ctrl-check { min-height: 44px; font-size: 0.9rem; white-space: nowrap; } .st-dock .ctrl-range { flex: 1 0 13rem; }
-  .st-dock .btn-next { position: sticky; right: 0; } .st-band { min-height: 34px; padding: 0.1rem 0.5rem; } .st-eye-cap { font-size: 0.85rem; padding: 0; } .st-dock .seg, .st-dock .preset-row { flex-wrap: nowrap; }
+  .st-dock .btn-next { position: sticky; right: 0; box-shadow: 0 0 0 5px #fff, -16px 0 12px 4px #fff; } .st-band { min-height: 34px; padding: 0.1rem 0.5rem; } .st-eye-cap { font-size: 0.85rem; padding: 0; } .st-dock .seg, .st-dock .preset-row { flex-wrap: nowrap; }
 }
 
 @media print {
@@ -559,3 +559,26 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius
   .st-dock .seg { flex-wrap: nowrap; } .st-dock .seg-btn { padding: 0.2rem 0.45rem; font-size: 0.86rem; }
   .mtext { font-size: 1.15rem; letter-spacing: 0.02em; }
 }
+
+/* An open question hides the answer behind it */
+.st-ask:not([hidden]):not(.answered) ~ .sim, .st-ask:not([hidden]):not(.answered) ~ .st-widget { visibility: hidden; }
+
+/* The quiz fills the page and can be read from the back of the room */
+.quiz-on > .sec-head, .quiz-on > .objectives, .quiz-on > .notes-fold { display: none; }
+@media (min-width: 1100px) {
+  .below.quiz-on { max-width: 1600px; }
+  .quiz-body .quiz-q { font-size: clamp(1.25rem, 2vw, 2.1rem); max-width: none; }
+  .quiz-body .option, .quiz-body .feedback { font-size: clamp(1.1rem, 1.4vw, 1.5rem); }
+}
+
+/* Experiments: controls next to the picture, details after them */
+@media (min-width: 1100px) {
+  .lab-sim .sim > .sim-stage { grid-row: 3 / span 3; } .lab-sim .sim > .sim-step { grid-row: 3; } .lab-sim .sim > .sim-controls { grid-row: 4; }
+  .lab-sim .sim > .sim-toolbar { grid-row: 5; } .lab-sim .sim > .sim-readout { grid-row: 6; grid-column: 1 / -1; }
+}
+@media (max-width: 1099px) {
+  .lab { overflow: clip; } .lab-sim .sim { display: flex; flex-direction: column; }
+  .lab-sim .sim-controls { order: 1; } .lab-sim .sim-toolbar { order: 2; } .lab-sim .sim-readout { order: 3; }
+  .lab-sim .sim-stage { position: sticky; top: var(--bars, 60px); z-index: 3; }
+}
+@media (max-width: 760px) { .lab-sim table.data { font-size: 0.85rem; } .lab-sim table.data th, .lab-sim table.data td { padding: 0.3rem 0.2rem; } }

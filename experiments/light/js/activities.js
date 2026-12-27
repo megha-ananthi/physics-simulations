@@ -357,7 +357,7 @@
       ];
     },
     big: function (st) {
-      var a = st.pick ? ['This mirror is', st.type, 'img'] : ['This mirror is', st.low > 80 ? 'which shape?' : '?', 'img'];
+      var a = st.pick ? ['This mirror is', st.type, 'img'] : (st.low >= 85 ? ['Shiny side', 'in, out or flat?', 'img'] : ['Shape', 'not seen yet', 'img']);
       return st.score[1] ? [a, ['Score', st.score[0] + ' of ' + st.score[1], 'obj']] : [a];
     },
     readout: function (st) {
@@ -469,7 +469,7 @@
     sweep: function () { return { key: 'd', from: 80, to: 4, secs: 13 }; },
     controls: function () {
       return [
-        { type: 'range', key: 'd', label: 'Distance of the toy from the mirrors', min: 4, max: 80, step: 0.5, unit: ' cm' },
+        { type: 'range', key: 'd', label: 'Distance of the toy', min: 4, max: 80, step: 0.5, unit: ' cm' },
         { type: 'presets', id: 'jump', label: 'Put the toy', items: FAR },
         { type: 'check', key: 'plane', label: 'Add a plane mirror' }
       ];
@@ -686,7 +686,7 @@
     asked: function (st) { return st.names ? null : TURN.filter(function (g) { return st.found.indexOf(g) < 0; })[0] || null; },
     controls: function () {
       return [
-        { type: 'range', key: 'd', label: 'Distance of the cap from the glass', min: 4, max: 60, step: 0.5, unit: ' cm' },
+        { type: 'range', key: 'd', label: 'Distance of the cap', min: 4, max: 60, step: 0.5, unit: ' cm' },
         { type: 'presets', id: 'jump', label: 'Put the cap', items: [['Close', function (st) { st.d = 6; }], ['A little away', function (st) { st.d = 24; }], ['Far', function (st) { st.d = 55; }]] },
         { type: 'check', key: 'names', label: 'Show the names' },
         { type: 'button', id: 'again', label: 'Mix them again', action: function (st) { st.order = pickFrom(ORDERS, st.order); st.found = []; st.wrong = ''; st.names = false; st.d = 6; } }
@@ -782,7 +782,7 @@
   Sims.define('tumbler', {
     title: 'Pencil in a glass of water',
     hint: 'Pour water into the glass with the slider, or drag the water up. Watch the part of the pencil that is under water.',
-    hasLabels: false, animated: false, dock: ['level', 'view', 'place', 'real'],
+    hasLabels: false, animated: false, dock: ['level', 'view', 'real'],
     defaults: function () { return { level: 0, view: 'side', place: 'in', real: false }; },
     normalize: function (st) { st.level = clamp(st.level, 0, 90); if (!PLACE[st.place]) { st.place = 'in'; } },
     sweep: function () { return { key: 'level', from: 0, to: 85, secs: 7 }; },
@@ -791,7 +791,7 @@
         { type: 'range', key: 'level', label: 'Water in the glass', min: 0, max: 90, step: 1, show: function (st) { return st.level < 3 ? 'empty' : num(st.level, 0) + '%'; } },
         { type: 'choice', key: 'view', label: 'Look', options: [['side', 'Side view'], ['above', 'From above']] },
         { type: 'choice', key: 'place', label: 'The pencil is', options: [['in', 'In the glass'], ['behind', 'Behind it']], visible: function (st) { return st.view === 'side'; } },
-        { type: 'check', key: 'real', label: 'Show where the pencil really is' }
+        { type: 'check', key: 'real', label: 'Show the real pencil' }
       ];
     },
     big: function (st) {

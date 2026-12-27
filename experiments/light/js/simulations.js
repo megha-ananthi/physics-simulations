@@ -227,7 +227,7 @@
     /* ----- controls (sliders, choices, tick boxes, buttons) ----- */
     var sync = [];
     function touch() { api.touched = true; stopMotion(); }
-    function changed(c) { touch(); if (c.onChange) { c.onChange(api.state, api); } render(); }
+    function changed(c, was) { touch(); if (c.onChange) { c.onChange(api.state, api, was); } render(); }
     var defs = cfg.controls ? cfg.controls(api) : [];
     defs.forEach(function (c) {
       if (opts.hide && opts.hide.indexOf(c.key || c.id) >= 0) { return; }
@@ -239,7 +239,7 @@
         H('span', { class: 'ctrl-name' }, lab, c.label);
         var out = H('output', { class: 'ctrl-val', 'for': id }, lab);
         var inp = H('input', { type: 'range', id: id, min: c.min, max: c.max, step: c.step || 1, 'data-key': c.key }, wrap);
-        inp.addEventListener('input', function () { api.state[c.key] = parseFloat(inp.value); changed(c); });
+        inp.addEventListener('input', function () { var was = api.state[c.key]; api.state[c.key] = parseFloat(inp.value); changed(c, was); });
         sync.push(function (st) {
           vis(st);
           if (c.dynMax) { inp.max = c.dynMax(st, api); }
@@ -306,7 +306,7 @@
       if (playBtn) { playBtn.textContent = playing ? '❚❚ Pause' : '▶ Play'; playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false'); playBtn.hidden = !svg || !svg.querySelector('.flow'); }
       if (sweepBtn) { sweepBtn.textContent = api.sweeping ? '■ Stop' : '⇄ Move slowly'; sweepBtn.hidden = !!(cfg.canSweep && !cfg.canSweep(api.state)); }
       if (labelBtn) { labelBtn.textContent = api.state.labels ? 'Hide labels' : 'Show labels'; labelBtn.setAttribute('aria-pressed', api.state.labels ? 'true' : 'false'); }
-      if (stepBtn) { stepBtn.textContent = api.state.step ? 'Show all' : 'Step by step'; }
+      if (stepBtn) { stepBtn.hidden = !!(api.state.simple && !api.state.rays); stepBtn.textContent = api.state.step ? 'Show all' : 'Step by step'; }
     }
     function syncSteps() {
       if (!cfg.steps || opts.static) { stepBox.hidden = true; return; }
@@ -701,7 +701,7 @@
       seg(g, A, B, { color: COL.mirror, width: 6 });
       if (c.upTo(3)) {
         seg(g, Oo, O.add(Oo, O.mul(q.n, 300)), { color: COL.normal, width: 2.5, dash: '9 7' });
-        if (c.L) { var np = O.add(Oo, O.mul(q.n, 316)); text(g, np.x, np.y, 'Normal', { size: 19, color: COL.normal }); }
+        if (c.L) { var np = O.add(O.add(Oo, O.mul(q.n, 316)), O.mul(q.tan, q.ai < 14 ? 95 : 0)); text(g, np.x, np.y, 'Normal', { size: 19, color: COL.normal }); }
         var sq = 14, s1 = O.add(Oo, O.mul(q.n, sq)), s2 = O.add(s1, O.mul(q.tan, sq)), s3 = O.add(Oo, O.mul(q.tan, sq));
         S('polyline', { points: [s1, s2, s3].map(function (p) { return fmt(p.x, 1) + ',' + fmt(p.y, 1); }).join(' '), fill: 'none', stroke: COL.normal, 'stroke-width': 2 }, g);
       }
@@ -718,7 +718,7 @@
       }
       if (c.upTo(2)) {
         ray(g, q.S, Oo, { color: COL.r1 });
-        if (c.L) { var ip = O.add(O.add(Oo, O.mul(q.s, 230)), O.mul(q.n, st.i >= 0 ? -34 : 34)); text(g, ip.x + (st.i >= 0 ? -30 : 30), ip.y, 'Incident ray', { size: 19, color: COL.r1 }); }
+        if (c.L && q.ai >= 14) { var ip = O.add(O.add(Oo, O.mul(q.s, 230)), O.mul(q.n, st.i >= 0 ? -34 : 34)); text(g, ip.x + (st.i >= 0 ? -30 : 30), ip.y, 'Incident ray', { size: 19, color: COL.r1 }); }
       }
       if (c.upTo(4)) {
         ray(g, Oo, q.R, { color: COL.r2, at: 0.62 });
@@ -747,13 +747,13 @@
         while (a > 180) { a -= 360; } while (a < -180) { a += 360; }
         st.i = clamp(Math.round(a), -85, 85);
       },
-      tilt: function (pt, st) { var v = O.sub(pt, { x: 500, y: 410 }); if (v.x < 40) { return; } st.tilt = clamp(Math.round(Math.atan2(v.y, v.x) / DEG), -25, 25); }
+      tilt: function (pt, st) { var v = O.sub(pt, { x: 500, y: 410 }); if (v.x < 40) { return; } var was = st.tilt; st.tilt = clamp(Math.round(Math.atan2(v.y, v.x) / DEG), -25, 25); st.i += st.tilt - was; }
     },
     controls: function () {
       var self = this;
       return [
-        { type: 'range', key: 'i', label: 'Angle of incidence', min: -85, max: 85, step: 1, show: function (st) { return Math.abs(st.i) + '°' + (st.i === 0 ? ' (along the normal)' : (st.i > 0 ? ' (torch on the left)' : ' (torch on the right)')); } },
-        { type: 'range', key: 'tilt', label: 'Tilt of the mirror', min: -25, max: 25, step: 1, unit: '°' },
+        { type: 'range', key: 'i', label: 'Angle of incidence', min: -85, max: 85, step: 1, show: function (st) { return num(Math.abs(st.i), 0) + '°' + (Math.abs(st.i) < 0.5 ? ' (along the normal)' : (st.i > 0 ? ' (torch on the left)' : ' (torch on the right)')); } },
+        { type: 'range', key: 'tilt', label: 'Tilt of the mirror', min: -25, max: 25, step: 1, unit: '°', onChange: function (st, api, was) { st.i += st.tilt - was; } }, // the torch stays where it is
         { type: 'check', key: 'protractor', label: 'Show protractor' },
         { type: 'presets', label: 'Quick angles', items: [['0°', function (st) { st.i = 0; }], ['20°', function (st) { st.i = 20; }], ['35°', function (st) { st.i = 35; }], ['50°', function (st) { st.i = 50; }], ['70°', function (st) { st.i = 70; }]] },
         { type: 'button', id: 'record', label: '＋ Record this reading', cls: 'btn-primary', dynLabel: function (st) { return st.records.length >= 8 ? 'Table is full' : '＋ Record'; }, visible: function (st) { return st.showRecord; }, action: function (st) { var q = self.geom(st); if (st.records.length < 8) { st.records.push({ i: Math.round(q.ai * 10) / 10, r: Math.round(q.ar * 10) / 10 }); } } },
@@ -810,7 +810,7 @@
       if (c.L) {
         var ml = P(270, 270, 112); text(g, ml.x, ml.y, 'Mirror', { size: 19 });
         text(g, A.x + 6, A.y + 34, 'Incident beam', { size: 18, color: COL.r1, anchor: 'start' });
-        var nl = P(270, 150, 0); text(g, nl.x - 8, nl.y + 24, 'Normal', { size: 18, color: COL.normal, anchor: 'end' });
+        var nl = P(270, 150, 0); text(g, nl.x - 8, nl.y + (view.sc < 0.6 ? 54 : 24), 'Normal', { size: 18, color: COL.normal, anchor: 'end' });
         text(g, (M.x + Bp.x) / 2 + 10, (M.y + Bp.y) / 2 + 34, 'Reflected beam', { size: 18, color: COL.r2 });
         var fl = flap(90, 250); text(g, fl.x + 10, fl.y - 6, 'Paper', { size: 17, color: '#6d4c41' });
         text(g, P(100, 12, 0).x, P(100, 12, 0).y + 4, 'Table', { size: 17, color: '#5d4037' });
@@ -931,7 +931,7 @@
       var q = this.geom(st);
       var h = chip('Candle to mirror', num(q.dObj, 0) + ' cm', 'chip-obj') + chip('Image to mirror', num(q.dImg, 0) + ' cm', 'chip-img') + chip('Candle to its image', num(q.dObj + q.dImg, 0) + ' cm');
       if (!q.seen) { h += '<p class="verdict mid">From here the eye cannot see the image: the reflected ray would have to leave from beyond the edge of the mirror. Move the eye or the candle.</p>'; }
-      else { h += '<p class="verdict good">The image is as far behind the mirror as the candle is in front. It is erect, the same size and virtual (the rays only seem to come from behind the mirror).</p>'; }
+      else { h += '<p class="verdict good">The image is as far behind the mirror as the candle is in front. It is erect and the same size. The rays only seem to come from behind the mirror.</p>'; }
       if (st.showRecord) {
         h += '<table class="data"><caption>Observation table</caption><thead><tr><th>Reading</th><th>Object distance</th><th>Image distance</th><th>Size of image</th></tr></thead><tbody>';
         if (!st.records.length) { h += '<tr><td colspan="4" class="muted">Move the candle, then press “Record”.</td></tr>'; }
@@ -967,8 +967,9 @@
   }
 
   /** The image in three or four plain words, for the large reading under the picture. */
-  function shortNature(d) {
+  function shortNature(d, m) {
     if (d.atInfinity) { return 'none nearby'; }
+    if (Math.abs(m) > 7) { return 'a big blur'; } // so large that the eye sees only one colour
     return (d.erect ? 'upright' : 'upside down') + ' · ' + (d.size === 'enlarged' ? 'bigger' : (d.size === 'diminished' ? 'smaller' : 'same size'));
   }
   function zoneWordsMirror(z) {
@@ -977,9 +978,10 @@
   function zoneWordsLens(z) {
     return { beyond2F: 'beyond 2F₁', at2F: 'at 2F₁', betweenF2F: 'between F₁ and 2F₁', atF: 'at F₁', betweenFO: 'between F₁ and O (very close)', concave: 'in front of the lens' }[z];
   }
-  function natureSentence(d) {
+  function plainWords(st) { return st.simple && !st.rays && !st.points; }
+  function natureSentence(d, st) {
     if (d.atInfinity) { return 'no image nearby'; }
-    return (d.real ? 'real' : 'virtual') + ', ' + (d.erect ? 'erect (upright)' : 'inverted (upside down)') + ', ' + (d.size === 'same' ? 'same size' : (d.size === 'enlarged' ? 'enlarged (bigger)' : 'diminished (smaller)'));
+    return (plainWords(st) ? '' : (d.real ? 'real' : 'virtual') + ', ') + (d.erect ? 'erect (upright)' : 'inverted (upside down)') + ', ' + (d.size === 'same' ? 'same size' : (d.size === 'enlarged' ? 'enlarged (bigger)' : 'diminished (smaller)'));
   }
 
   define('curved', {
@@ -989,8 +991,8 @@
       var a = clamp(Math.min.apply(null, xs) - 50, 0, 440), b = clamp(Math.max.apply(null, xs) + 50, a + 520, 1000);
       return { x: a, y: 85, w: b - a, h: 390 };
     },
-    eye: function (st) { return { kind: 'mirror', f: st.type === 'concave' ? st.f : -st.f, d: st.d }; },
-    big: function (st) { var q = this.calc(st); return [['Object', num(st.d, 1) + ' cm away', 'obj'], ['Image', shortNature(q.d), 'img']]; },
+    eye: function (st, sim) { return { kind: 'mirror', f: st.type === 'concave' ? st.f : -st.f, d: st.d, frame: sim.opts.frame }; },
+    big: function (st) { var q = this.calc(st); return [['Object', num(st.d, 1) + ' cm away', 'obj'], ['Image', shortNature(q.d, st.simple ? q.res.m : 0), 'img']]; },
     sweep: function (st) { return { key: 'd', from: Math.floor((st.px - 40) / SC) - 10, to: 4, secs: 12 }; },
     title: 'Images in a curved mirror',
     hint: 'Drag the green object towards the mirror and away from it. Watch the purple image.',
@@ -1041,7 +1043,7 @@
       for (k = -120; k <= 40; k += 10) {
         var tx = X(k); if (tx < 24 || tx > 976) { continue; }
         seg(g, { x: tx, y: AY - 5 }, { x: tx, y: AY + 5 }, { color: COL.axis, width: 1.5 });
-        if (c.L && k !== 0 && k % 20 === 0) { text(g, tx, Math.min(532, view.y1 - 8), Math.abs(k) + ' cm', { minor: true, size: 14, color: '#6b7c89', weight: 500 }); }
+        if (c.L && k !== 0 && k % 20 === 0 && tx > view.x0 + 12 && tx < view.x1 - 12) { text(g, tx, Math.min(532, view.y1 - 8), Math.abs(k) + ' cm', { minor: true, size: 14, color: '#6b7c89', weight: 500 }); }
       }
       seg(g, { x: P, y: 24 }, { x: P, y: 512 }, { color: '#cfd8dc', width: 1.5, dash: '4 6' });
       // the mirror: an arc of a circle whose centre is C
@@ -1128,7 +1130,7 @@
         { type: 'choice', key: 'type', label: 'Mirror', options: [['concave', 'Concave (curves in)'], ['convex', 'Convex (bulges out)']] },
         { type: 'range', key: 'd', label: 'Distance of the object from the mirror', min: 3, max: 110, step: 0.5, unit: ' cm', dynMax: function (st) { return Math.floor((st.px - 40) / SC); } },
         { type: 'range', key: 'h', label: 'Height of the object', min: 4, max: 12, step: 0.5, unit: ' cm', dynMax: function (st) { return Math.min(12, Math.floor(1.1 * st.f) / 2); } },
-        { type: 'range', key: 'f', label: 'How strongly the mirror is curved (focal length)', min: 10, max: 25, step: 1, show: function (st) { return 'f = ' + st.f + ' cm, R = ' + (2 * st.f) + ' cm'; } },
+        { type: 'range', key: 'f', label: 'How strongly the mirror is curved', min: 10, max: 25, step: 1, show: function (st) { return plainWords(st) ? '' : 'f = ' + st.f + ' cm, R = ' + (2 * st.f) + ' cm'; } },
         { type: 'presets', label: 'Jump to', visible: function (st) { return st.type === 'concave' && st.points; }, items: [
           ['Beyond C', function (st) { st.d = 2 * st.f + 15; }], ['At C', function (st) { st.d = 2 * st.f; }], ['Between C and F', function (st) { st.d = 1.5 * st.f; }],
           ['At F', function (st) { st.d = st.f; }], ['Between F and P', function (st) { st.d = Math.round(st.f * 0.5); }]] },
@@ -1154,9 +1156,10 @@
       h += chip('Object', num(st.d, 1) + ' cm from the mirror' + (st.points ? ' (' + zoneWordsMirror(q.zone) + ')' : ''), 'chip-obj');
       h += chip('Image position', where, 'chip-img');
       if (!d.atInfinity) { h += chip('Image size', '×' + num(Math.abs(q.res.m), 2) + ' → ' + num(Math.abs(q.res.m * st.h), 1) + ' cm tall', 'chip-img'); }
-      h += chip('Nature of the image', natureSentence(d), d.atInfinity ? '' : (d.real ? 'chip-real' : 'chip-virtual'));
+      h += chip('Nature of the image', natureSentence(d, st), d.atInfinity || plainWords(st) ? '' : (d.real ? 'chip-real' : 'chip-virtual'));
       if (d.atInfinity) { h += '<p class="verdict mid">The object is at F. The reflected rays are parallel, so they never meet. No image can be caught on a screen nearby. (A torch uses this: bulb at F → parallel beam.)</p>'; }
       else if (st.type === 'convex') { h += '<p class="verdict good">A convex mirror always gives an erect and diminished image, wherever the object is.</p>'; }
+      else if (plainWords(st)) { h += '<p class="verdict good">' + (d.erect ? 'The object is very close. The image is erect and enlarged.' : 'The image is upside down.') + '</p>'; }
       else if (d.real) { h += '<p class="verdict good">The reflected rays really meet, so this image is real. It can be caught on a screen. It is upside down.</p>'; }
       else { h += '<p class="verdict good">The object is very close. The reflected rays spread out and only seem to come from behind the mirror, so the image is virtual. It is erect and enlarged.</p>'; }
       if (st.formula) {
@@ -1179,7 +1182,7 @@
       return { x: a, y: 85, w: b - a, h: 390 };
     },
     eye: function (st) { return { kind: 'lens', f: st.type === 'convex' ? st.f : -st.f, d: st.d }; },
-    big: function (st) { var q = this.calc(st); return [['Object', num(st.d, 1) + ' cm away', 'obj'], ['Image', shortNature(q.d), 'img']]; },
+    big: function (st) { var q = this.calc(st); return [['Object', num(st.d, 1) + ' cm away', 'obj'], ['Image', shortNature(q.d, st.simple ? q.res.m : 0), 'img']]; },
     sweep: function (st) { return { key: 'd', from: Math.floor((st.lx - 40) / SC) - 6, to: 4, secs: 12 }; },
     title: 'Images through a lens',
     hint: 'Drag the green object. The eye on the right looks through the lens.',
@@ -1206,7 +1209,7 @@
       var rules = {
         1: 'Ray 1 (red) leaves the top of the object parallel to the principal axis. ' + (cv ? 'After the lens it passes through F₂.' : 'After the lens it bends outwards, as if it came from F₁.'),
         2: 'Ray 2 (blue) passes through the optical centre O. It goes straight on without bending.',
-        3: 'Ray 3 (brown) ' + (cv ? (st.d > st.f ? 'passes through F₁.' : 'travels as if it had come from F₁.') : 'is aimed at F₂.') + ' After the lens it travels parallel to the principal axis.'
+        3: Math.abs(st.f - (cv ? st.d : -st.d)) < st.h * st.f / 31 ? 'Ray 3 (brown) would miss this lens here, so it is not drawn.' : 'Ray 3 (brown) ' + (cv ? (st.d > st.f ? 'passes through F₁.' : 'travels as if it had come from F₁.') : 'is aimed at F₂.') + ' After the lens it travels parallel to the principal axis.'
       };
       var list = ['The green arrow is the object. Light from it passes through the ' + st.type + ' lens.'];
       this.selected(st).forEach(function (k) { list.push(rules[k]); });
@@ -1223,7 +1226,7 @@
       for (k = -90; k <= 90; k += 10) {
         var tx = X(k); if (tx < 24 || tx > 976) { continue; }
         seg(g, { x: tx, y: AY - 5 }, { x: tx, y: AY + 5 }, { color: COL.axis, width: 1.5 });
-        if (c.L && k !== 0 && k % 20 === 0) { text(g, tx, Math.min(532, view.y1 - 8), Math.abs(k) + ' cm', { minor: true, size: 14, color: '#6b7c89', weight: 500 }); }
+        if (c.L && k !== 0 && k % 20 === 0 && tx > view.x0 + 12 && tx < view.x1 - 12) { text(g, tx, Math.min(532, view.y1 - 8), Math.abs(k) + ' cm', { minor: true, size: 14, color: '#6b7c89', weight: 500 }); }
       }
       // lens shape (drawn thin: the rays turn at the dashed line through O)
       var Ah = 190, d;
@@ -1308,7 +1311,7 @@
         { type: 'choice', key: 'type', label: 'Lens', options: [['convex', 'Convex (thick in the middle)'], ['concave', 'Concave (thin in the middle)']] },
         { type: 'range', key: 'd', label: 'Distance of the object from the lens', min: 3, max: 90, step: 0.5, unit: ' cm', dynMax: function (st) { return Math.floor((st.lx - 40) / SC); } },
         { type: 'range', key: 'h', label: 'Height of the object', min: 4, max: 12, step: 0.5, unit: ' cm' },
-        { type: 'range', key: 'f', label: 'How strongly the lens is curved (focal length)', min: 10, max: 20, step: 1, show: function (st) { return 'f = ' + st.f + ' cm'; } },
+        { type: 'range', key: 'f', label: 'How strongly the lens is curved', min: 10, max: 20, step: 1, show: function (st) { return plainWords(st) ? '' : 'f = ' + st.f + ' cm'; } },
         { type: 'presets', label: 'Jump to', visible: function (st) { return st.type === 'convex' && st.points; }, items: [
           ['Beyond 2F₁', function (st) { st.d = 2 * st.f + 15; }], ['At 2F₁', function (st) { st.d = 2 * st.f; }], ['Between F₁ and 2F₁', function (st) { st.d = 1.5 * st.f; }],
           ['At F₁', function (st) { st.d = st.f; }], ['Between F₁ and O', function (st) { st.d = Math.round(st.f * 0.5); }]] },
@@ -1332,9 +1335,10 @@
       h += chip('Object', num(st.d, 1) + ' cm from the lens' + (st.points ? ' (' + zoneWordsLens(q.zone) + ')' : ''), 'chip-obj');
       h += chip('Image position', where, 'chip-img');
       if (!d.atInfinity) { h += chip('Image size', '×' + num(Math.abs(q.res.m), 2) + ' → ' + num(Math.abs(q.res.m * st.h), 1) + ' cm tall', 'chip-img'); }
-      h += chip('Nature of the image', natureSentence(d), d.atInfinity ? '' : (d.real ? 'chip-real' : 'chip-virtual'));
+      h += chip('Nature of the image', natureSentence(d, st), d.atInfinity || plainWords(st) ? '' : (d.real ? 'chip-real' : 'chip-virtual'));
       if (d.atInfinity) { h += '<p class="verdict mid">The object is at F₁. After the lens the rays are parallel, so they never meet. No image can be caught on a screen nearby.</p>'; }
       else if (st.type === 'concave') { h += '<p class="verdict good">A concave lens always gives an erect and diminished image, wherever the object is.</p>'; }
+      else if (plainWords(st)) { h += '<p class="verdict good">' + (d.erect ? 'The object is very close. The image is erect and enlarged. This is how a magnifying glass works.' : 'The image is upside down.') + '</p>'; }
       else if (d.real) { h += '<p class="verdict good">The rays really meet on the other side of the lens, so this image is real. It can be caught on a screen. It is upside down.</p>'; }
       else { h += '<p class="verdict good">The object is very close. The rays spread out after the lens and only seem to come from a point behind the object, so the image is virtual, erect and enlarged. This is how a magnifying glass works.</p>'; }
       if (st.formula) {
@@ -1428,9 +1432,10 @@
       out.rays.forEach(function (r) {
         if (r.missed || Math.abs(r.out.dir.x) < 1e-9) { return; }
         var t = (out.paperX - r.out.p.x) / r.out.dir.x;
-        if (t > 0) { var yy = r.out.p.y + t * r.out.dir.y; if (Math.abs(yy - AY) <= 165) { ys.push(yy); } }
+        if (t > 0) { ys.push(r.out.p.y + t * r.out.dir.y); }
       });
-      out.spot = ys.length >= 2 ? { min: Math.min.apply(null, ys), max: Math.max.apply(null, ys), count: ys.length } : null;
+      var lo = Math.max(AY - 165, Math.min.apply(null, ys)), hi = Math.min(AY + 165, Math.max.apply(null, ys)); // the light between the outermost rays, as far as the paper reaches
+      out.spot = ys.length >= 2 && lo <= hi ? { min: lo, max: hi, count: ys.length, full: hi - lo > 329 } : null;
       out.spotCm = out.spot ? (out.spot.max - out.spot.min) / SC : null;
       var angs = out.rays.filter(function (r) { return !r.missed; }).map(function (r) { return r.ang; });
       out.spread = angs.length ? Math.max.apply(null, angs) - Math.min.apply(null, angs) : 0;
@@ -1545,8 +1550,8 @@
       if (st.paper) {
         if (!q.spot) { h += chip('Paper', 'no light falls on it here'); }
         else {
-          h += chip('Bright patch on the paper', num(q.spotCm, 1) + ' cm wide') + chip('Paper to ' + (mirror ? 'mirror' : 'lens'), num(st.sx, 1) + ' cm');
-          if (q.spotCm < 1 && q.trend > 0) { h += '<p class="verdict good">A tiny, very bright spot! All the light is collected at one place. In sunlight this spot becomes hot enough to burn the paper. This distance is about the focal length.</p>'; }
+          h += chip('Bright patch on the paper', q.spot.full ? 'covers the whole paper' : num(q.spotCm, 1) + ' cm wide') + chip('Paper to ' + (mirror ? 'mirror' : 'lens'), num(st.sx, 1) + ' cm');
+          if (q.spotCm < 1 && q.trend > 0) { h += '<p class="verdict good">A tiny, very bright spot! All the light is collected at one place. In sunlight this spot becomes hot enough to burn the paper.</p>'; }
           if (mirror) { h += '<p class="muted">In the real activity, tilt the mirror a little and hold the paper to one side, so that it does not block the sunlight.</p>'; }
         }
       }
@@ -1735,11 +1740,11 @@
     defaults: function () { return { R: 45, mode: 'both', ex: 540, ey: 268 }; },
     normalize: function (st) { st.ex = clamp(st.ex, 420, 700); st.ey = clamp(st.ey, 150, 330); },
     geom: function (st) {
-      var eye = { x: st.ex, y: st.ey }, base = { x: 760, y: 235, half: 24 };
+      var eye = { x: st.ex, y: st.ey }, base = { x: 760, y: 235, half: 16 };
       var plane = O.mirrorFov(eye, { x: base.x, y: base.y, half: base.half, R: Infinity });
       var convex = O.mirrorFov(eye, { x: base.x, y: base.y, half: base.half, R: st.R * SC });
       function wedge(f) { return [f.top.point, O.add(f.top.point, O.mul(f.top.dir, 1600)), O.add(f.bottom.point, O.mul(f.bottom.dir, 1600)), f.bottom.point]; }
-      var cars = [50, 135, 220, 305, 390].map(function (y) { return { x: 110, y: y }; });
+      var cars = [40, 98, 156, 214, 272, 330, 388].map(function (y) { return { x: 110, y: y }; });
       var wp = wedge(plane), wc = wedge(convex);
       return { eye: eye, base: base, plane: plane, convex: convex, wp: wp, wc: wc, cars: cars,
         seenP: cars.filter(function (p) { return pointInPoly(p, wp); }).length, seenC: cars.filter(function (p) { return pointInPoly(p, wc); }).length };
@@ -1776,12 +1781,12 @@
     controls: function () {
       return [
         { type: 'choice', key: 'mode', label: 'Show', options: [['plane', 'Plane mirror'], ['convex', 'Convex mirror'], ['both', 'Both']] },
-        { type: 'range', key: 'R', label: 'How strongly the convex mirror bulges', min: 25, max: 150, step: 5, show: function (st) { return 'R = ' + st.R + ' cm' + (st.R <= 40 ? ' (strongly curved)' : (st.R >= 110 ? ' (nearly flat)' : '')); } }
+        { type: 'range', key: 'R', label: 'How strongly the convex mirror bulges', min: 25, max: 75, step: 5, show: function (st) { return st.R <= 35 ? 'strongly' : (st.R >= 65 ? 'only a little' : 'medium'); } }
       ];
     },
     readout: function (st) {
       var q = this.geom(st);
-      return chip('Plane mirror', 'view ' + num(q.plane.angle, 0) + '° wide, ' + q.seenP + ' of 5 cars seen', 'chip-r2') + chip('Convex mirror', 'view ' + num(q.convex.angle, 0) + '° wide, ' + q.seenC + ' of 5 cars seen', 'chip-r3') +
+      return chip('Plane mirror', 'view ' + num(q.plane.angle, 0) + '° wide, ' + q.seenP + ' of 7 cars seen', 'chip-r2') + chip('Convex mirror', 'view ' + num(q.convex.angle, 0) + '° wide, ' + q.seenC + ' of 7 cars seen', 'chip-r3') +
         '<p class="verdict good">A convex mirror of the same size shows a much wider area. Its images are always erect and smaller. That is why it is used as a side mirror, at road bends and in shops.</p>';
     }
   });
@@ -1993,9 +1998,10 @@
     var W = 420, Hh = 240, svg = S('svg', { viewBox: '0 0 ' + W + ' ' + Hh, class: 'quiz-diagram', role: 'img', 'aria-label': 'Diagram for the question' }, host);
     S('rect', { x: 0, y: 0, width: W, height: Hh, rx: 12, fill: '#fbfdff', stroke: '#cfd8dc', 'stroke-width': 2 }, svg);
     var g = S('g', {}, svg), y, pts;
-    function mirrorSym(type, x) {
+    function mirrorSym(type, x, R) {
+      R = R || 130;
       pts = [];
-      for (y = -80; y <= 80; y += 8) { var R = 130, dx = type === 'plane' ? 0 : (type === 'concave' ? -R + Math.sqrt(R * R - y * y) : R - Math.sqrt(R * R - y * y)); pts.push({ x: x + dx, y: 120 + y }); }
+      for (y = -80; y <= 80; y += 8) { var dx = type === 'plane' ? 0 : (type === 'concave' ? -R + Math.sqrt(R * R - y * y) : R - Math.sqrt(R * R - y * y)); pts.push({ x: x + dx, y: 120 + y }); }
       pts.forEach(function (p, i) { if (i % 2 === 0) { seg(g, p, { x: p.x + 12, y: p.y + 9 }, { color: COL.hatch, width: 2 }); } });
       S('polyline', { points: pts.map(function (p) { return fmt(p.x, 1) + ',' + fmt(p.y, 1); }).join(' '), fill: 'none', stroke: COL.mirror, 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
     }
@@ -2026,10 +2032,9 @@
       seg(g, Oo, { x: 210, y: 36 }, { color: COL.normal, width: 2.5, dash: '8 6' });
       text(g, 96, 110, 'A', { size: 26 }); text(g, 226, 56, 'B', { size: 26 }); text(g, 326, 110, 'C', { size: 26 });
     } else if (kind === 'points-123') {
-      mirrorSym('concave', 350);
+      mirrorSym('concave', 350, 260);
       seg(g, { x: 30, y: 120 }, { x: 350, y: 120 }, { color: COL.axis, width: 2 });
       [[90, '1'], [220, '2'], [350, '3']].forEach(function (p) { dot(g, { x: p[0], y: 120 }, 6, '#d81b60'); text(g, p[0] - (p[1] === '3' ? 16 : 0), 150, p[1], { size: 24 }); });
-      text(g, 150, 108, '4', { size: 22, color: COL.axis });
     } else if (/^omi-/.test(kind)) { // object O, mirror M and image I on one line: distances and heights to scale (calculated)
       var om = { 'omi-plane': [null, 14], 'omi-convex': [12, 16], 'omi-concave-near': [-20, 8], 'omi-concave-far': [-7, 20] }[kind];
       var im = om[0] == null ? { v: om[1], m: 1 } : O.mirrorImage(-om[1], om[0]), mx = kind === 'omi-concave-far' ? 330 : 230, sc = 8;

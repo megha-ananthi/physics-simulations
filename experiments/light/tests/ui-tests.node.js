@@ -301,6 +301,26 @@ async function main() {
   ls.set({ type: 'convex', f: 15, d: 20, formula: true }); ok(/v = uf\/\(u \+ f\) = 60 cm/.test(readout(ls)) && /m = v\/u = -3/.test(readout(ls)), 'formula line shows v = 60 cm and m = −3 for u = −20 cm, f = 15 cm');
   ls.reset();
 
+  group = 'Review fixes';
+  ['concave', 'convex'].forEach(function (type) { [3, 6, 8].forEach(function (u) {
+    var f = type === 'concave' ? -15 : 15, r = O.mirrorDiagram(-u, 8, f, 18.6, [1, 3]).rays[0], x = r.hit.x - r.hit.y * r.dir.x / r.dir.y;
+    ok(Math.abs(x - f) < 1e-6, type + ', object at ' + u + ' cm: ray 1 passes exactly through F', x);
+  }); });
+  var l3 = scene(App, 'lensimage', 's-lensrays'); l3.set({ d: 15, r3: true, rays: true, step: 0 }); ok(/would miss this lens here/.test(l3.cfg.steps(l3.state, l3).join(' ')), 'a ray that is not drawn is not described');
+  var tl = scene(App, 'laws', 's-tilt'), tr = tl.root.querySelector('input[data-key="tilt"]'), dir0 = tl.state.tilt - tl.state.i;
+  setRange(w, tr, 5); ok(tl.state.tilt === 5 && tl.state.tilt - tl.state.i === dir0 && Math.abs(tl.state.i) === 15, 'tilting the mirror leaves the torch where it is: the angle of incidence changes');
+  var su = scene(App, 'beams', 's-sun'), wide = -1, grows = true;
+  su.set({ device: 'convex' }); for (var pp = 5; pp <= 60; pp += 1) { su.set({ sx: pp }); var c1 = su.cfg.geom(su.state).spotCm; if (c1 != null) { if (c1 < wide - 1e-6) { grows = false; } wide = c1; } }
+  ok(grows && /whole paper/.test(readout(su)), 'convex mirror: the bright patch only grows with distance, until it covers the paper');
+  var fv = scene(App, 'apps', 's-fov'); [25, 45, 75].forEach(function (R) { fv.set({ R: R }); var fg = fv.cfg.geom(fv.state); ok(fg.seenC >= fg.seenP + 2, 'side mirror, R = ' + R + ': the convex mirror shows clearly more cars (' + fg.seenP + ' / ' + fg.seenC + ')'); });
+  var pk = scene(App, 'curved', 's-curved'); ok(!/real|virtual|focal/.test(readout(pk)) && pk.root.querySelector('[data-act="steps"]').hidden, 'the simple view uses only plain words and no ray construction');
+  pk.set({ d: 15.5 }); ok(/a big blur/.test(pk.root.querySelector('.st-band').textContent), 'near F the reading says what the eye sees: a big blur');
+  scene(App, 'spherical', 's-spoon'); var askC = d.querySelector('.st-scene:not([hidden]) .st-ask');
+  ok(askC && !askC.hidden && w.getComputedStyle(d.querySelector('.st-scene:not([hidden]) .sim')).visibility === 'hidden', 'an open question hides the answer behind it');
+  click(w, askC.querySelector('.option')); ok(w.getComputedStyle(d.querySelector('.st-scene:not([hidden]) .sim')).visibility !== 'hidden', '…until it is answered');
+  scene(App, 'curved', 's-twomirrors'); App.live.stage.escape(); var rg = d.querySelector('.st-scene:not([hidden]) .st-dock input[type="range"]'), ix = App.live.stage.index();
+  rg.focus(); var kd = new w.KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true }); rg.dispatchEvent(kd); ok(App.live.stage.index() === ix + 1, 'the clicker works while a slider has the focus');
+
   group = 'Touch';
   App.show('curved'); cm = scene(App, 'curved', 's-curved'); stubRect(cm); cm.render();
   var hp = handlePos(cm, 'obj'), hc = cm.svg.querySelector('[data-drag="obj"] circle, [data-drag="obj"] rect');
@@ -317,7 +337,7 @@ async function main() {
       var s0 = cm.state, R = 2 * s0.f, ln = Array.prototype.map.call(cm.svg.querySelectorAll('.ray:not(.ray-virtual)'), function (gg) { var l = gg.querySelector('line'); return ['x1', 'y1', 'x2', 'y2'].map(function (a) { return +l.getAttribute(a); }); });
       var inc = ln.filter(function (l) { return Math.abs(l[0] - (720 - s0.d * 6)) < 0.6 && Math.abs(l[1] - (280 - s0.h * 6)) < 0.6; });
       if (inc.length < 2) { few += 1; }
-      inc.forEach(function (l) { var y = (280 - l[3]) / 6, sag = R - Math.sqrt(R * R - y * y); if (Math.abs(l[2] - (720 + (type === 'concave' ? -sag : sag) * 6)) > 2) { off += 1; } });
+      inc.forEach(function (l) { var virt = s0.type === 'convex' || s0.d < s0.f, y = (280 - l[3]) / 6, sag = virt ? 0 : R - Math.sqrt(R * R - y * y); if (Math.abs(l[2] - (720 + (type === 'concave' ? -sag : sag) * 6)) > 2) { off += 1; } });
       var res = O.mirrorImage(-s0.d, type === 'concave' ? -s0.f : s0.f);
       if (!res.atInfinity && Math.abs(res.v) < 300) { ln.filter(function (l) { return inc.indexOf(l) < 0; }).forEach(function (o) { var Ix = 720 + res.v * 6, Iy = 280 - res.m * s0.h * 6, dx = o[2] - o[0], dy = o[3] - o[1], D = Math.hypot(dx, dy); if (D > 5 && Math.abs((Ix - o[0]) * dy - (Iy - o[1]) * dx) / D > 2 + Math.hypot(Ix - o[0], Iy - o[1]) / 200) { miss += 1; } }); }
     }
@@ -444,11 +464,11 @@ async function main() {
       } else {
         var opts = d.querySelectorAll('#main .quiz-body .option'), ans = App.quiz.answer, pick = strategy === 'right' ? ans : (ans + 1) % opts.length;
         if (item.type === 'identify') { ok(!!d.querySelector('#main .quiz-fig svg, #main .quiz-views canvas'), 'identify: a diagram is shown'); }
-        if (item.type === 'predict') { ok(!!d.querySelector('#main .quiz-fig .sim-static svg') && d.querySelector('#main .quiz-fig svg').outerHTML.indexOf('Image (') < 0, 'predict: the set-up is shown without the image'); }
+        if (item.type === 'predict') { ok(!!d.querySelector('#main .quiz-fig .sim-static svg') && d.querySelector('#main .quiz-fig svg').outerHTML.indexOf('>Image') < 0, 'predict: the set-up is shown without the image'); }
         click(w, opts[pick]);
         var fb = d.querySelector('#main .quiz-body .feedback').textContent;
         ok(strategy === 'right' ? /Correct/.test(fb) : /Incorrect/.test(fb) && opts[ans].classList.contains('right'), kind + ' q' + (i + 1) + ' (' + item.type + '): instant feedback');
-        if (item.type === 'predict') { ok(/Image \(/.test(d.querySelector('#main .quiz-fig svg').outerHTML), 'predict: after answering, the diagram shows the calculated image'); }
+        if (item.type === 'predict') { ok((item.q.core === false ? />Image \(/ : />Image</).test(d.querySelector('#main .quiz-fig svg').outerHTML), 'predict: after answering, the diagram shows the calculated image'); }
       }
       ok(!next.disabled, kind + ' q' + (i + 1) + ': Next unlocks after answering');
       click(w, next);

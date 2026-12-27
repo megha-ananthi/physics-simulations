@@ -153,8 +153,11 @@
       var go = el('a', { class: 'btn btn-chip', href: '#/' + p.sec }, el('td', {}, r), 'Open');
       go.setAttribute('aria-label', 'Open ' + p.title);
     });
-    var btn = el('button', { type: 'button', class: 'btn btn-primary btn-big' }, host, '▶ Start the 40-minute lesson');
-    btn.addEventListener('click', function () { lesson.start(); });
+    var btn = el('button', { type: 'button', class: 'btn btn-primary btn-big' }, host, store.lesson ? '↺ Start again from stop 1' : '▶ Start the 40-minute lesson');
+    btn.addEventListener('click', function () {
+      if (store.lesson && !window.confirm('Start again from stop 1? The place and the time of the running lesson will be lost.')) { return; }
+      lesson.start();
+    });
   };
 
   build.widget = function (b, host) {
@@ -284,7 +287,7 @@
     var Q = C.quiz, list = [];
     /* New questions first; among those, a random choice. The exit quiz uses only the core ideas. */
     function take(arr, n, type, label) {
-      var pool = shuffle(kind === 'exit' ? arr.filter(function (q) { return q.core !== false; }) : arr);
+      var pool = shuffle(kind === 'exit' ? arr.filter(function (q) { return q.core !== false && q.exit !== false; }) : arr);
       pool.sort(function (a, b) { return (store.seen[qKey(a)] || 0) - (store.seen[qKey(b)] || 0); });
       pool.slice(0, n).forEach(function (q) { list.push({ type: type, label: label, q: q, marks: type === 'match' ? q.pairs.length : 1 }); });
     }
@@ -305,7 +308,7 @@
   };
 
   function quizHome() {
-    var box = quiz.box; box.innerHTML = ''; quiz.state = null;
+    var box = quiz.box; box.innerHTML = ''; quiz.state = null; quizRoom(false);
     el('h2', { class: 'block-h' }, box, 'Choose a quiz');
     var g = el('div', { class: 'cards quiz-choose' }, box);
     var fp = makePaper('full'), fm = fp.reduce(function (a, x) { return a + x.marks; }, 0);
@@ -328,9 +331,12 @@
   }
   quiz.start = quizStart;
 
+  /* While a question is open, only the quiz is on the page. */
+  function quizRoom(on) { var h = quiz.box && quiz.box.closest('.below'); if (h) { h.classList.toggle('quiz-on', on); } }
+
   function quizShow() {
     var s = quiz.state, box = quiz.box, item = s.paper[s.i];
-    box.innerHTML = '';
+    box.innerHTML = ''; quizRoom(true);
     var top = el('div', { class: 'quiz-top' }, box);
     el('span', { class: 'quiz-count' }, top, 'Question ' + (s.i + 1) + ' of ' + s.paper.length);
     el('span', { class: 'badge badge-type' }, top, item.label);
@@ -370,8 +376,8 @@
     if (q.diagram) { fig = el('div', { class: 'quiz-fig' }, body); Sims.diagram(q.diagram, fig); }
     if (item.type === 'predict') {
       fig = el('div', { class: 'quiz-fig quiz-fig-wide' }, body);
-      var st = { hideImage: true, rays: false, points: true }, k; for (k in q.state) { st[k] = q.state[k]; }
-      sim = Sims.create(q.sim, fig, { static: true, state: st });
+      var st = { hideImage: true, rays: false, points: q.core === false }, k; for (k in q.state) { st[k] = q.state[k]; }
+      sim = Sims.create(q.sim, fig, { static: true, simple: q.core !== false, state: st });
     }
     var opts = el('div', { class: 'options' }, body), fb = el('div', { class: 'feedback', 'aria-live': 'polite' }, body), btns = [];
     options.forEach(function (text, i) {
@@ -384,7 +390,7 @@
         if (!ok) { bt.classList.add('wrong'); }
         fb.className = 'feedback ' + (ok ? 'good' : 'bad');
         fb.innerHTML = (ok ? '<b>✓ Correct.</b> ' : '<b>✗ Incorrect.</b> The correct answer is <b>' + options[answer] + '</b>. ') + q.why;
-        if (sim) { sim.set({ hideImage: false, rays: true }); el('p', { class: 'muted' }, fb, 'The diagram now shows the image, calculated by the simulation.'); }
+        if (sim) { sim.set({ hideImage: false, rays: q.core === false }); el('p', { class: 'muted' }, fb, 'The diagram now shows the image, calculated by the simulation.'); }
         finish(ok ? 1 : 0, options[i], options[answer]);
       });
       btns.push(bt);
@@ -433,7 +439,7 @@
 
   function quizEnd() {
     var s = quiz.state, box = quiz.box, pct = Math.round(100 * s.score / s.total);
-    box.innerHTML = '';
+    box.innerHTML = ''; quizRoom(false);
     if (store.best[s.kind] == null || s.score > store.best[s.kind]) { store.best[s.kind] = s.score; save(); }
     markDone(s.kind === 'exit' ? 'quiz-exit' : 'quiz-full');
     var res = el('div', { class: 'result' }, box);
@@ -688,7 +694,13 @@
   document.querySelector('.skip-link').addEventListener('click', function (e) { e.preventDefault(); main.focus(); });
   $('lessonHere').addEventListener('click', function () { go(C.plan[lesson.i].sec); });
   window.addEventListener('resize', fitBars);
-  window.Stage.keys(function () { return live.stage; }, toggleBoard, function (d) { if (!lesson.active || current === 'quiz') { return false; } if (d > 0) { lesson.next(); } else { lesson.goto(lesson.i - 1); } return true; });
+  window.Stage.keys(function () { return live.stage; }, toggleBoard, function (d) {
+    if (!lesson.active) { return false; }
+    if (current === 'quiz' && (d > 0 || quiz.state)) { // the clicker starts the exit quiz and goes on after an answer
+      var qb = d > 0 && quiz.box.querySelector(quiz.state ? '[data-act="next"]:not(:disabled)' : '[data-quiz="exit"]');
+      if (qb) { qb.click(); } return !!qb;
+    }
+    if (d > 0) { lesson.next(); } else { lesson.goto(lesson.i - 1); } return true; });
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
   window.addEventListener('hashchange', route);

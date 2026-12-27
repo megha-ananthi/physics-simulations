@@ -213,8 +213,8 @@
 
   /**
    * The rays to DRAW for a spherical mirror. Same four rays as mirrorRays, but every ray turns on the curved
-   * surface itself (half-height A) and then runs exactly through the image point, or away from it if the image
-   * is virtual. Rays that would miss the mirror are left out and replaced, so there are always at least two.
+   * surface itself (half-height A) and then runs exactly through the image point. If the image is virtual the
+   * ray turns at the pole plane and runs away from the image. Rays that would miss the mirror are left out and replaced, so there are always at least two.
    * wanted: ray numbers asked for. Returns { rays: [{ id, hit, dir, ahead }], replaced: [ids], image }.
    * `ahead` is false when the object is nearer to the mirror than the point (F or C) that names the ray.
    */
@@ -232,7 +232,8 @@
       }
       var hit = hitMirror(T, unit(d), m);
       if (!hit) { return null; }
-      var P = hit.point, out = !I ? { x: u, y: -h } : (I.x < P.x ? sub(I, P) : sub(P, I));
+      // a virtual image: turn at the dashed line through P, so that the rays trace back exactly to F and to the image
+      var P = I && I.x > 0 ? { x: 0, y: T.y - u * d.y / d.x } : hit.point, out = !I ? { x: u, y: -h } : (I.x < P.x ? sub(I, P) : sub(P, I));
       out = unit(out);
       if (id === 2 && Math.abs(out.y) > 0.07) { return null; } // too steep to be called "parallel to the axis"
       return { id: id, hit: P, dir: out, ahead: ahead };

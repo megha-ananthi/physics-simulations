@@ -40,7 +40,7 @@
     { sec: 'beams', scenes: ['s-beams', 's-sun'], min: 5, title: 'Converging and diverging', what: 'Parallel beams on three mirrors. Then find the bright spot.' },
     { sec: 'lenses', scenes: ['s-waterdrop', 's-lensbeams'], min: 5, title: 'What is a lens?', what: 'Letters under a water drop. Then parallel beams through three glass pieces.' },
     { sec: 'lensimage', scenes: ['s-threeglass', 's-lens'], min: 5, title: 'Images through lenses', what: 'One object through three glasses. Then move it away from the convex lens.' },
-    { sec: 'apps', scenes: ['s-fov'], min: 2, title: 'Where do we use them?', what: 'Why is a side mirror convex? Then two or three device cards.' },
+    { sec: 'apps', scenes: ['s-fov'], min: 2, title: 'Where do we use them?', what: 'Why is a side mirror convex? Then press “Read” and check two guesses from the start: the words on the car mirror and the line on the glasses.' },
     { sec: 'quiz', scenes: [], min: 4, title: 'Exit quiz', what: 'Five quick questions with instant feedback.' }
   ];
 
@@ -316,7 +316,7 @@
         ['Your face, close up', 'Same size, upright', 'Bigger, upright', 'Smaller, upright'],
         ['An object far away', 'Upright', 'Upside down', 'Upright, small']
       ] },
-      { t: 'note', html: '<b>A step further.</b> Real spherical mirrors are not cut from glass balls. A flat piece of glass is ground and polished into a curve and then given a thin shiny coating.' },
+      { t: 'note', html: '<b>A step further.</b> Real spherical mirrors are not cut from glass balls. A flat piece of glass is ground and polished into a curve and then given a thin shiny coating. The coating goes on the back of the glass, and we look at it through the glass. A coating on the outer curved side makes a concave mirror. A coating on the inner curved side makes a convex mirror.' },
       { t: 'reveal', title: 'Quick check', items: [
         { q: 'Without looking at any image, how can you tell a concave mirror from a convex mirror?', a: 'Look at it from the side. The shiny surface of a concave mirror dips in. The shiny surface of a convex mirror bulges out.' },
         { q: 'Is the back of a shiny spoon concave or convex?', a: 'Convex. It bulges outwards.' }
@@ -333,7 +333,7 @@
       during: [{ q: 'Side by side: the same toy stands close to both mirrors. Which image is bigger than the toy? Are both images erect?', a: 'The image in the concave mirror is bigger. The image in the convex mirror is smaller. Both are erect.' },
         { q: 'Concave mirror: find the place where the image turns upside down. What happens just before and just after it?', a: 'Just before, the image is erect and very big. Just after, it is inverted and very big.' },
         { q: 'Concave mirror: keep moving the toy away. What happens to the size now?', a: 'The inverted image keeps getting smaller.' },
-        { q: 'Convex mirror: can you make the image bigger than the toy? Upside down?', a: 'No. It is always erect and diminished. It only gets a little smaller when the toy moves away.' }],
+        { q: 'Convex mirror: can you make the image bigger than the toy? Upside down?', a: 'No. It is always erect and diminished. It gets smaller when the toy moves away.' }],
       after: [{ q: 'You have three mirrors that look alike. How can you find out which one is plane, concave or convex?', a: 'Bring a finger close. Same size: plane. Bigger: concave. Smaller: convex.' },
         { q: 'A dentist holds a concave mirror very close to a tooth. Why?', a: 'Close to a concave mirror the image is erect and enlarged.' },
         { q: 'In which of the three mirrors are left and right swapped?', a: 'In all three.' }],
@@ -352,10 +352,10 @@
         options: ['Yes, very close to the mirror', 'Yes, very far from the mirror', 'No, nowhere'], answer: 2,
         explain: 'The image in a convex mirror is always erect and diminished.' },
       { t: 'sim', id: 's-convex', kind: 'curved', tab: 'Convex: near and far', dock: ['jump', 'sweep', 'type'], opts: { simple: true, title: 'Convex mirror: move the toy near and far', hint: 'Drag the green object towards the mirror and away from it. Watch the image.', hide: ['formula'], state: { type: 'convex', d: 6, f: 15 } }, real: 'Use the outer side of a large spoon, a steel ball or the side mirror of a parked scooter.' },
-      { t: 'sim', id: 's-curvedrays', kind: 'curved', tab: 'Ray diagram', enrich: true, dock: ['type', 'jump', 'steps', 'rays'], opts: { enrich: true, title: 'Ray diagram', state: { d: 40, f: 15 } }, real: 'Draw it on squared paper: axis, mirror, P, F, C and the object. Use a ruler and any two rays.' },
+      { t: 'sim', id: 's-curvedrays', kind: 'curved', tab: 'Ray diagram', enrich: true, dock: ['type', 'jump', 'steps', 'rays'], opts: { enrich: true, title: 'Ray diagram', state: { d: 40, f: 15, h: 5 } }, real: 'Draw it on squared paper: axis, mirror, P, F, C and the object. Use a ruler and any two rays.' },
       { t: 'table', caption: 'Images in mirrors, in words', head: ['', 'Plane mirror', 'Concave mirror', 'Convex mirror'], rows: [
         ['Object close to the mirror', 'Erect, same size', 'Erect, enlarged', 'Erect, diminished'],
-        ['Object moved away', 'Erect, same size', 'Becomes inverted; enlarged at first, then smaller', 'Stays erect; becomes slightly smaller'],
+        ['Object moved away', 'Erect, same size', 'Becomes inverted; enlarged at first, then smaller', 'Stays erect; becomes smaller'],
         ['Lateral inversion', 'Yes', 'Yes', 'Yes']
       ] },
       { t: 'reveal', title: 'Quick check', items: [
@@ -469,7 +469,7 @@
     },
     blocks: [
       { t: 'sim', id: 's-threeglass', kind: 'threeglass', tab: 'Three glasses', real: 'Place a pen cap behind a flat piece of clear plastic, then behind a convex lens, then behind a concave lens. Keep the same small distance each time.' },
-      { t: 'predict', id: 'p-lens', q: 'A small object is seen through a convex lens from far away. How does it look?',
+      { t: 'predict', id: 'p-lens', q: 'A small object stands far behind a convex lens. You look at it through the lens. How does it look?',
         options: ['Erect and enlarged', 'Erect and diminished', 'Inverted', 'It cannot be seen'], answer: 2,
         explain: 'Far from a convex lens the object appears inverted. Close to the lens it appears erect and enlarged.' },
       { t: 'sim', id: 's-lens', kind: 'lens', tab: 'Lens: near and far', dock: ['type', 'jump', 'sweep'], opts: { simple: true, title: 'Looking through a lens: near and far', hide: ['formula'], state: { type: 'convex', d: 6, f: 15 } }, real: 'Fix a magnifying glass upright. Put a small toy just behind it and look through the lens from the other side at arm’s length. Move the toy slowly away from the lens.' },
@@ -713,7 +713,7 @@
 
   var quiz = {
     mcq: [
-      { core: true, q: 'Which of these is a luminous object?', options: ['Moon', 'Mirror', 'Firefly', 'Book'], answer: 2, why: 'A firefly makes its own light. The others only reflect light.' },
+      { core: true, exit: false, q: 'Which of these is a luminous object?', options: ['Moon', 'Mirror', 'Firefly', 'Book'], answer: 2, why: 'A firefly makes its own light. The others only reflect light.' },
       { core: true, q: 'A ray falls on a plane mirror with an angle of incidence of 35°. The angle of reflection is:', options: ['35°', '55°', '70°', '90°'], answer: 0, why: 'First law: ∠i = ∠r.' },
       { core: true, q: 'Light falls on a plane mirror along the normal. Which statement is true?', options: ['The angle of incidence is 90°', 'The angle of incidence is 0°', 'The angle of reflection is 90°', 'No light is reflected'], answer: 1, why: 'Along the normal, ∠i = 0° and ∠r = 0°. The light goes straight back.' },
       { core: true, q: 'The inner (hollow) side of a shiny spoon behaves like a:', options: ['plane mirror', 'convex mirror', 'concave mirror', 'convex lens'], answer: 2, why: 'Its reflecting surface curves inwards.' },
@@ -721,7 +721,7 @@
       { core: true, q: 'A lens that is thicker in the middle than at the edges is a:', options: ['concave lens', 'convex lens', 'flat glass plate', 'concave mirror'], answer: 1, why: 'Thicker in the middle: convex lens.' },
       { core: true, q: 'Which of these can concentrate sunlight to burn a piece of paper?', options: ['Convex mirror', 'Concave lens', 'Convex lens', 'Plane mirror'], answer: 2, why: 'A convex lens converges light, like a concave mirror.' },
       { core: true, q: 'The laws of reflection are valid for:', options: ['plane mirrors only', 'concave mirrors only', 'convex mirrors only', 'every kind of mirror'], answer: 3, why: 'They hold for plane, concave and convex mirrors.' },
-      { core: true, q: 'You stand 2 m in front of a plane mirror. How far is your image from you?', options: ['1 m', '2 m', '4 m', '8 m'], answer: 2, why: 'The image is 2 m behind the mirror, so 2 m + 2 m = 4 m.' },
+      { core: false, q: 'You stand 2 m in front of a plane mirror. How far is your image from you?', options: ['1 m', '2 m', '4 m', '8 m'], answer: 2, why: 'The image is 2 m behind the mirror, so 2 m + 2 m = 4 m.' },
       { core: true, q: 'The incident ray, the normal and the reflected ray:', options: ['lie in three different planes', 'all lie in the same plane', 'are always at 90° to each other', 'are always parallel'], answer: 1, why: 'This is the second law of reflection.' },
       { core: true, q: 'The angle between the incident ray and the normal is 40°. What is the angle between the incident ray and the reflected ray?', options: ['40°', '50°', '80°', '90°'], answer: 2, why: 'The reflected ray makes 40° on the other side of the normal. 40° + 40° = 80°.' },
       { core: true, q: 'A toy is moved slowly away from a concave mirror, starting very close to it. What happens to its image?', options: ['It stays erect and gets smaller', 'It is erect and big, then inverted and big, then inverted and smaller and smaller', 'It is inverted at first and then becomes erect', 'It does not change'], answer: 1, why: 'Close up the image is erect and enlarged. Farther away it is inverted, enlarged at first and then smaller.' },
@@ -810,7 +810,7 @@
     ],
     apply: [
       { core: true, q: 'A shopkeeper wants one mirror to watch a large part of the shop. Which mirror should be fixed near the ceiling?', options: ['Plane mirror', 'Concave mirror', 'Convex mirror'], answer: 2, why: 'A convex mirror gives an erect image of a wide area.' },
-      { core: true, q: 'The word AMBULANCE is written in mirror writing on the front of an ambulance so that:', options: ['it looks attractive', 'drivers ahead can read it correctly in their mirrors', 'it can be read from far away', 'it shines at night'], answer: 1, why: 'A mirror swaps left and right (lateral inversion), so the mirror writing reads correctly in the mirror.' },
+      { core: true, exit: false, q: 'The word AMBULANCE is written in mirror writing on the front of an ambulance so that:', options: ['it looks attractive', 'drivers ahead can read it correctly in their mirrors', 'it can be read from far away', 'it shines at night'], answer: 1, why: 'A mirror swaps left and right (lateral inversion), so the mirror writing reads correctly in the mirror.' },
       { core: true, q: 'A dentist holds a small mirror close to a tooth to see it bigger. The mirror is:', options: ['a plane mirror', 'a convex mirror', 'a concave mirror'], answer: 2, why: 'A concave mirror held close gives an enlarged, erect image.' },
       { core: true, q: 'Asha looks at a far-away tree in a mirror and sees it upside down. The mirror must be:', options: ['a plane mirror', 'a concave mirror', 'a convex mirror'], answer: 1, why: 'Only a concave mirror can form an inverted image.' },
       { core: true, q: 'A pen cap looks smaller than it is when seen through a piece of glass, at every distance. The glass is:', options: ['a convex lens', 'a concave lens', 'a flat glass plate'], answer: 1, why: 'A concave lens always gives an erect, diminished image.' },
@@ -827,7 +827,7 @@
       { core: true, q: 'You hold a magnifying glass close to a page and then move it farther and farther away. What do you see in the end?', options: ['The letters keep getting bigger', 'The letters turn upside down', 'The letters stay the same', 'The letters turn into mirror writing'], answer: 1, why: 'A magnifying glass is a convex lens. Far from the page it shows the letters upside down.' },
       { core: true, q: 'Some side mirrors say “Objects in mirror are closer than they appear”. Why?', options: ['The mirror makes vehicles look smaller, so they seem farther away', 'The mirror makes vehicles look bigger, so they seem nearer', 'The mirror shows vehicles upside down', 'The mirror shows only parked vehicles'], answer: 0, why: 'A side mirror is convex. Its images are diminished, and smaller things look farther away.' },
       { core: true, q: 'There is a curved line on some reading glasses. What does it show?', options: ['Two different lenses are joined there', 'The glass is broken', 'The place where light cannot pass', 'The middle of a mirror'], answer: 0, why: 'The upper lens is for seeing far things. The lower lens is for reading.' },
-      { core: true, q: 'Riya stands 3 m in front of a plane mirror and walks 1 m towards it. How far is she now from her image?', options: ['2 m', '3 m', '4 m', '6 m'], answer: 2, why: 'She is 2 m from the mirror, and her image is 2 m behind it. 2 m + 2 m = 4 m.' },
+      { core: false, q: 'Riya stands 3 m in front of a plane mirror and walks 1 m towards it. How far is she now from her image?', options: ['2 m', '3 m', '4 m', '6 m'], answer: 2, why: 'She is 2 m from the mirror, and her image is 2 m behind it. 2 m + 2 m = 4 m.' },
       { core: false, q: 'The reflector of a torch is a concave mirror. Where should the bulb be, so that the beam is parallel?', options: ['At the focus F', 'At the pole P', 'Very far from the mirror', 'Behind the mirror'], answer: 0, why: 'Light that starts at F leaves the mirror parallel to the axis.' },
       { core: false, q: 'A shaving mirror has a focal length of 40 cm. Where should the face be to look erect and enlarged?', options: ['Closer than 40 cm', 'At 80 cm', 'Between 40 cm and 80 cm', 'Farther than 80 cm'], answer: 0, why: 'A concave mirror gives an erect, enlarged image only when the object is closer than F.' },
       { core: false, q: 'A convex side mirror has a focal length of 1.5 m. A car is 5 m away from it. How tall is the image, compared with the car?', options: ['About a quarter as tall', 'About half as tall', 'Just as tall', 'About twice as tall'], answer: 0, why: 'For a convex mirror f = +1.5 m, and here u = −5 m. This gives v ≈ 1.15 m and m ≈ 0.23.' },

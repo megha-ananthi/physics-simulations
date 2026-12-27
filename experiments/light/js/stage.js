@@ -39,12 +39,12 @@
   setBig('beams', function (st) {
     var q = this.geom(st);
     if (st.source === 'bulb') { return [['Bulb', num(st.bx, 1) + ' cm', 'obj'], ['Beam', Math.abs(st.bx - st.R / 2) < 0.6 ? 'parallel' : (st.bx < st.R / 2 ? 'spreads out' : 'crosses, then spreads'), 'r2']]; }
-    if (st.paper) { return [['Paper', num(st.sx, 1) + ' cm away', 'obj'], ['Bright patch', q.spot ? num(q.spotCm, 1) + ' cm wide' : 'none', 'img']]; }
+    if (st.paper) { return [['Paper', num(st.sx, 1) + ' cm away', 'obj'], ['Bright patch', !q.spot ? 'none' : (q.spot.full ? 'covers the whole paper' : (q.spotCm < 1 && q.trend > 0 ? 'tiny and hot: paper can burn' : num(q.spotCm, 1) + ' cm wide')), 'img']]; }
     return [['The beams', q.trend > 0 ? 'come together' : (q.trend < 0 ? 'spread out' : 'stay parallel'), 'r2']];
   });
   setBig('refraction', function (st) { var q = this.geom(st); return [['∠i', num(q.ai, 1) + '°', 'r1'], ['∠r', q.out ? num(q.ar, 1) + '°' : 'no light comes out', 'r2']]; });
   setBig('screen', function (st) { var q = this.geom(st); return [['Screen', num(st.sx, 1) + ' cm away', 'obj'], ['Picture', q.sharp ? 'sharp and upside down' : (q.real ? 'blurred' : 'none: only a patch'), 'img']]; });
-  setBig('fov', function (st) { var q = this.geom(st); return [['Plane', q.seenP + ' of 5 cars', 'r2'], ['Convex', q.seenC + ' of 5 cars', 'r3']]; });
+  setBig('fov', function (st) { var q = this.geom(st); return [['Plane', q.seenP + ' of 7 cars', 'r2'], ['Convex', q.seenC + ' of 7 cars', 'r3']]; });
   setBig('slice', function (st) { return [['Shiny ' + (st.side === 'in' ? 'inside' : 'outside'), (st.side === 'in' ? 'concave' : 'convex') + ' mirror', 'img']]; });
 
   function bigHtml(sim) {
@@ -130,9 +130,10 @@
         opts.onSim(it.sim, b);
       } else { it.widget = opts.widget(b, H('div', { class: 'st-widget' }, box)); it.foot = H('div', { class: 'st-dock' }, box); }
       if (sc.ask || b.safety) {
-        var card = H('div', { class: 'st-ask' }, box), inner = H('div', { class: 'st-ask-in' }, card);
+        var card = H('div', { class: 'st-ask' }); box.insertBefore(card, box.firstChild); // first, so that the style sheet can hide the scene behind an open question
+        var inner = H('div', { class: 'st-ask-in' }, card);
         if (b.safety) { H('div', { class: 'note safety', role: 'note' }, inner, '<span class="safety-icon" aria-hidden="true">⚠</span> <b>Safety.</b> ' + b.safety); }
-        if (sc.ask) { opts.ask(sc.ask, inner, function () { go.textContent = 'See it happen ▶'; go.className = 'btn btn-primary btn-big'; }); }
+        if (sc.ask) { opts.ask(sc.ask, inner, function () { card.classList.add('answered'); go.textContent = 'See it happen ▶'; go.className = 'btn btn-primary btn-big'; }); }
         var go = H('button', { type: 'button', class: 'btn btn-soft btn-big', 'data-act': 'ask-close' }, inner, sc.ask ? 'Skip to the simulation' : 'I have read this ▶');
         go.addEventListener('click', function () { card.hidden = true; });
         it.ask = card;
@@ -159,6 +160,7 @@
         (it.lay ? it.lay.dock : it.foot).appendChild(nextBtn);
         scenes.forEach(function (s, j) { s.btn.classList.toggle('on', j === i); s.btn.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
         tabs.scrollLeft = Math.max(0, scenes[i].btn.offsetLeft - tabs.offsetLeft - 40); // the open activity stays in view on a phone
+        if (notes && !notes.hidden) { notesBtn.click(); } // notes never cover the next question
         askBtn.hidden = !it.ask;
         if (it.sim) { it.sim.render(); }
         syncNext(); opts.onScene(i);
@@ -184,12 +186,15 @@
 
   /* Clicker and keyboard. `stage()` returns the stage on the screen, or null. */
   function keys(stage, full, other) {
+    // after a slider was dragged, the arrow keys belong to the clicker again
+    doc.addEventListener('pointerup', function () { var a = doc.activeElement; if (a && a.type === 'range') { setTimeout(function () { a.blur(); }, 0); } });
     doc.addEventListener('keydown', function (e) {
       var s = stage(), t = e.target || {}, tag = (t.tagName || '').toLowerCase();
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) { return; }
-      if ((tag === 'input' && t.type !== 'checkbox') || tag === 'textarea' || tag === 'select') { return; }
+      if ((tag === 'input' && t.type !== 'checkbox' && !(t.type === 'range' && /^Page/.test(e.key))) || tag === 'textarea' || tag === 'select') { return; }
       var k = e.key, on = tag === 'button' || tag === 'a' || t.type === 'checkbox', used = true;
       if (!s) { if ((k === 'PageDown' || k === 'PageUp') && other(k === 'PageDown' ? 1 : -1)) { e.preventDefault(); } else if (k === 'f' || k === 'F') { full(); } return; }
+      if (/^(Page|ArrowLeft|ArrowRight)/.test(k) && root.pageYOffset > s.el.offsetHeight / 2) { root.scrollTo(0, 0); e.preventDefault(); return; } // first go back to the picture
       if (k === 'ArrowRight' || k === 'PageDown') { s.next(); }
       else if (k === 'ArrowLeft' || k === 'PageUp') { s.prev(); }
       else if (k === ' ' && !on) { s.press('play'); }
