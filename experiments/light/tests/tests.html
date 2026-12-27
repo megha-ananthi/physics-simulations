@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics checks: Light, Mirrors and Lenses</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 24px; color: #1c2733; background: #f6f9fc; line-height: 1.5; }
+  main { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 22px 0 8px; }
+  p { margin: 6px 0; }
+  a { color: #1565c0; }
+  .summary { font-size: 22px; font-weight: 700; padding: 14px 18px; border-radius: 12px; margin: 16px 0; }
+  .summary.good { background: #e6f4ea; color: #1b5e20; border: 2px solid #66bb6a; }
+  .summary.bad { background: #fdecea; color: #b71c1c; border: 2px solid #e57373; }
+  details { background: #fff; border: 1px solid #d5dee8; border-radius: 10px; margin: 8px 0; padding: 8px 14px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 17px; padding: 4px 0; }
+  ul { margin: 6px 0 6px 0; padding-left: 22px; font-size: 14px; }
+  li.fail { color: #b71c1c; font-weight: 700; }
+  li.pass { color: #37474f; }
+  .tag { display: inline-block; min-width: 68px; font-weight: 700; }
+  .ok { color: #2e7d32; } .no { color: #c62828; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../index.html">&larr; Back to the lesson</a></p>
+  <h1>Physics checks</h1>
+  <p>This page runs every calculation that the simulations use and compares the result with the standard rules of optics:
+     the laws of reflection, the mirror formula, the lens formula, Snell's law and exact ray tracing.</p>
+  <p>It runs in your browser. Nothing is sent anywhere.</p>
+  <div id="summary" class="summary">Running the checks&hellip;</div>
+  <div id="groups"></div>
+  <noscript><p>This page needs JavaScript to run the checks.</p></noscript>
+</main>
+<script src="../js/optics.js"></script>
+<script src="optics-tests.js"></script>
+<script>
+(function () {
+  'use strict';
+  var box = document.getElementById('summary'), host = document.getElementById('groups');
+  if (!window.Optics || !window.OpticsTests) {
+    box.className = 'summary bad';
+    box.textContent = 'The check files did not load. Keep the folders js and tests next to index.html.';
+    return;
+  }
+  var out;
+  try { out = window.OpticsTests.run(); }
+  catch (err) {
+    box.className = 'summary bad';
+    box.textContent = 'The checks stopped with an error: ' + (err && err.message ? err.message : err);
+    return;
+  }
+  box.className = 'summary ' + (out.failed ? 'bad' : 'good');
+  box.textContent = out.passed + ' of ' + out.results.length + ' checks passed' + (out.failed ? ', ' + out.failed + ' failed.' : '. All calculations agree with the rules of optics.');
+  var groups = {}, order = [];
+  out.results.forEach(function (r) {
+    var name = r.group || 'Other';
+    if (!groups[name]) { groups[name] = []; order.push(name); }
+    groups[name].push(r);
+  });
+  order.forEach(function (name) {
+    var list = groups[name], bad = list.filter(function (r) { return !r.ok; });
+    var d = document.createElement('details'), s = document.createElement('summary'), ul = document.createElement('ul');
+    if (bad.length) { d.open = true; }
+    var tag = document.createElement('span');
+    tag.className = 'tag ' + (bad.length ? 'no' : 'ok');
+    tag.textContent = bad.length ? 'FAILED' : 'PASSED';
+    s.appendChild(tag);
+    s.appendChild(document.createTextNode(' ' + name + ' (' + (list.length - bad.length) + ' of ' + list.length + ')'));
+    d.appendChild(s);
+    var shown = bad.concat(list.filter(function (r) { return r.ok; }).slice(0, 40));
+    shown.forEach(function (r) {
+      var li = document.createElement('li');
+      li.className = r.ok ? 'pass' : 'fail';
+      li.textContent = (r.ok ? 'ok: ' : 'FAILED: ') + (r.name || '') + (!r.ok && r.detail ? ' (' + r.detail + ')' : '');
+      ul.appendChild(li);
+    });
+    if (list.length > shown.length) {
+      var more = document.createElement('li');
+      more.className = 'pass';
+      more.textContent = '... and ' + (list.length - shown.length) + ' more checks of the same kind, all passed.';
+      ul.appendChild(more);
+    }
+    d.appendChild(ul);
+    host.appendChild(d);
+  });
+}());
+</script>
+</body>
+</html>
