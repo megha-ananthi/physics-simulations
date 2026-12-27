@@ -27,7 +27,7 @@
 <main>
   <p><a href="../index.html">&larr; Back to the lesson</a></p>
   <h1>Physics checks</h1>
-  <p>This page runs every calculation that the simulations use and compares the result with the textbook rules:
+  <p>This page runs every calculation that the simulations use and compares the result with the standard rules of optics:
      the laws of reflection, the mirror formula, the lens formula, Snell's law and exact ray tracing.</p>
   <p>It runs in your browser. Nothing is sent anywhere.</p>
   <div id="summary" class="summary">Running the checks&hellip;</div>
@@ -53,7 +53,7 @@
     return;
   }
   box.className = 'summary ' + (out.failed ? 'bad' : 'good');
-  box.textContent = out.passed + ' of ' + out.results.length + ' checks passed' + (out.failed ? ', ' + out.failed + ' failed.' : '. All calculations agree with the textbook rules.');
+  box.textContent = out.passed + ' of ' + out.results.length + ' checks passed' + (out.failed ? ', ' + out.failed + ' failed.' : '. All calculations agree with the rules of optics.');
   var groups = {}, order = [];
   out.results.forEach(function (r) {
     var name = r.group || 'Other';

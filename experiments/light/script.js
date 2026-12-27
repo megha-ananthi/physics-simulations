@@ -115,10 +115,9 @@
   build.law = function (b, host) { var d = el('div', { class: 'law' }, host); el('div', { class: 'law-name' }, d, b.n); el('div', { class: 'law-text' }, d, b.html); };
   build.enrich = function (b, host) {
     var d = el('div', { class: 'enrich' }, host);
-    el('div', { class: 'enrich-head' }, d, '<span class="badge badge-enrich">Enrichment · beyond the Grade 8 textbook</span> <h3>' + b.title + '</h3>');
+    el('div', { class: 'enrich-head' }, d, '<span class="badge badge-enrich">Enrichment · a step further</span> <h3>' + b.title + '</h3>');
     if (b.table) { table(b.table, d); }
     if (b.html) { el('div', { class: 'enrich-body' }, d, b.html); }
-    el('p', { class: 'enrich-src' }, d, 'Source: ' + C.sources.g10 + ', “Light – Reflection and Refraction”.');
   };
   build.enrichbanner = function (b, host) { el('div', { class: 'enrich enrich-banner' }, host, '<span class="badge badge-enrich">Enrichment</span> ' + b.html); };
   build.legend = function (b, host) {
@@ -131,7 +130,7 @@
 
   build.hero = function (b, host) {
     var d = el('div', { class: 'hero' }, host);
-    el('div', { class: 'hero-kicker' }, d, 'Grade 8 · Science · Chapter 10');
+    el('div', { class: 'hero-kicker' }, d, 'Science Lab · Light');
     el('h1', { class: 'hero-title' }, d, 'Light: Mirrors and Lenses');
     el('p', { class: 'hero-sub' }, d, 'An interactive simulation for the classroom smartboard. Move the light, the mirrors and the lenses, and see how images are formed.');
     var row = el('div', { class: 'hero-actions' }, d);
@@ -228,7 +227,7 @@
       el('span', { class: 'app-icon', 'aria-hidden': 'true' }, bt, it.icon);
       el('span', { class: 'app-name' }, bt, it.name);
       el('span', { class: 'app-ask' }, bt, 'Which mirror or lens? Why? Tap to check.');
-      var ans = el('span', { class: 'app-ans' }, bt, '<b>' + it.uses + '</b><br>' + it.why + '<span class="app-src">' + it.src + '</span>');
+      var ans = el('span', { class: 'app-ans' }, bt, '<b>' + it.uses + '</b><br>' + it.why + (it.src ? '<span class="app-src">' + it.src + '</span>' : ''));
       ans.hidden = true;
       bt.addEventListener('click', function () {
         var was = ans.hidden; ans.hidden = !was; bt.classList.toggle('open', was); bt.setAttribute('aria-expanded', was ? 'true' : 'false');
@@ -243,7 +242,7 @@
       var card = el('section', { class: 'lab', id: lab.id }, host);
       var head = el('button', { type: 'button', class: 'lab-head', 'aria-expanded': idx === 0 ? 'true' : 'false' }, card);
       el('span', { class: 'lab-title' }, head, lab.title);
-      el('span', { class: 'lab-ref' }, head, lab.ref);
+      if (lab.ref) { el('span', { class: 'lab-ref' }, head, lab.ref); }
       var state = el('span', { class: 'lab-state' }, head, store.done[lab.id] ? '✓ Completed' : 'Open');
       var body = el('div', { class: 'lab-body' }, card); body.hidden = idx !== 0;
       var built = false;
@@ -458,8 +457,8 @@
   /* ------------------------------------------------------------------ teacher guide and student tasks */
   function teacherPanel(sec, host) {
     var t = sec.teacher; if (!t) { return; }
-    var d = el('section', { class: 'teacher-panel only-teacher', 'aria-label': 'Teacher guide' }, host);
-    var head = el('button', { type: 'button', class: 'panel-head', 'aria-expanded': 'true' }, d, '<span>Teacher guide</span><span class="panel-time">⏱ ' + t.time + '</span><span class="panel-toggle">Hide</span>');
+    var d = el('section', { class: 'teacher-panel only-teacher', 'aria-label': 'Presenter notes' }, host);
+    var head = el('button', { type: 'button', class: 'panel-head', 'aria-expanded': 'true' }, d, '<span>Presenter notes</span><span class="panel-time">⏱ ' + t.time + '</span><span class="panel-toggle">Hide</span>');
     var body = el('div', { class: 'panel-body' }, d);
     [['Before the experiment: ask', t.before], ['During the experiment: ask', t.during], ['After the experiment: ask', t.after]].forEach(function (grp) {
       if (!grp[1] || !grp[1].length) { return; }

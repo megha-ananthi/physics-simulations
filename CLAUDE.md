@@ -6,7 +6,7 @@ This file provides comprehensive context for AI agents (Claude Code, Copilot, Cu
 
 ## Project Overview
 
-An interactive physics simulations suite demonstrating the **Magnetic**, **Heating**, and **Chemical** effects of electric current, plus **Types of Forces** and **Pressure, Winds & Storms** modules. This is the **personal portfolio site of Megha Ananthi B** — she presents and explains the experiments herself.
+An interactive physics simulations suite demonstrating the **Magnetic**, **Heating**, and **Chemical** effects of electric current, plus **Types of Forces**, **Pressure, Winds & Storms** and **Light: Mirrors and Lenses** modules. This is the **personal portfolio site of Megha Ananthi B** — she presents and explains the experiments herself.
 
 **Branding rule (owner request):** do NOT put school names, "CBSE", class/grade levels, curriculum chapter references, or "For Teachers" sections on any user-facing page. Credit lines say only "Megha Ananthi B".
 
@@ -55,14 +55,22 @@ physics-simulations/
 │   │   ├── gravity.html            # Tabs: drop race, two-mass attraction, orbit view
 │   │   ├── magnetic.html           # Tabs: magnet playground, two magnets
 │   │   └── electrostatic.html      # Single scene: balloon + 4 selectable targets
-│   └── pressure/                   # "Pressure, Winds & Storms" module (Canvas 2D, light theme)
-│       ├── index.html              # Module hub: "Probe and ponder" question cards + 6-step journey + badges
-│       ├── area-pressure.html      # Reference page. Tabs: sand pit, bag straps, sharp vs blunt (+ calculator)
-│       ├── liquid-pressure.html    # Tabs: balloon pipes, leaky bottle, water-tank tower, dam & connected vessels
-│       ├── air-pressure.html       # Tabs: air column above you, balloon, rubber sucker, crushing can
-│       ├── wind.html               # Tabs: balloon race, sea & land breeze, fast air = low pressure, roofs
-│       ├── storms-lightning.html   # Tabs: storm engine (cycle), charging the cloud, lightning conductor, stay safe
-│       └── cyclone.html            # Tabs: build a cyclone (Earth rotation on/off), inside the eye, landfall
+│   ├── pressure/                   # "Pressure, Winds & Storms" module (Canvas 2D, light theme)
+│   │   ├── index.html              # Module hub: "Probe and ponder" question cards + 6-step journey + badges
+│   │   ├── area-pressure.html      # Reference page. Tabs: sand pit, bag straps, sharp vs blunt (+ calculator)
+│   │   ├── liquid-pressure.html    # Tabs: balloon pipes, leaky bottle, water-tank tower, dam & connected vessels
+│   │   ├── air-pressure.html       # Tabs: air column above you, balloon, rubber sucker, crushing can
+│   │   ├── wind.html               # Tabs: balloon race, sea & land breeze, fast air = low pressure, roofs
+│   │   ├── storms-lightning.html   # Tabs: storm engine (cycle), charging the cloud, lightning conductor, stay safe
+│   │   └── cyclone.html            # Tabs: build a cyclone (Earth rotation on/off), inside the eye, landfall
+│   └── light/                      # "Light: Mirrors and Lenses" module (SVG, light theme, several files)
+│       ├── index.html              # Single page: sidebar of 16 sections, Present/Explore modes, guided lesson bar
+│       ├── style.css               # All styles of the module
+│       ├── script.js               # Navigation, modes, progress, guided lesson, quiz, experiments
+│       ├── js/optics.js            # Physics engine: reflection, mirror and lens formulas, Snell's law
+│       ├── js/simulations.js       # The SVG simulations and widgets
+│       ├── js/content.js           # All the words: sections, presenter notes, experiments, question bank
+│       └── tests/                  # tests.html (physics checks in the browser) + optional node tests
 ├── CLAUDE.md                       # This file — AI agent context
 ├── README.md                       # Human-readable project docs
 └── .claude/
@@ -344,6 +352,31 @@ Predict → Observe → Explain bars, a 3-question challenge per page (4 on stor
   surface); red = high pressure, blue = low pressure, with big H/L letters and isobar rings on the weather pages.
 - **Test hooks**: each page exposes its sim objects on `window` (e.g. `window.PLAB`) so the physics can be
   checked from the console by calling `update(dt)` in a loop — the Claude browser pane throttles animation frames.
+
+## "Light: Mirrors and Lenses" Module (`experiments/light/`)
+
+One page with 16 sections (light, reflection, the laws of reflection, plane and spherical mirrors, lenses, real and
+virtual images, applications, five virtual experiments, an exit quiz and a full assessment). It was built as a
+stand-alone site and added as its own folder, so it differs from the other modules:
+
+- **Several plain files, no ES modules**: `index.html` loads `js/optics.js`, `js/simulations.js`, `js/content.js`
+  and `script.js` with ordinary `<script src>` tags, in that order. No CDN, no fonts, no images; it works offline.
+- **SVG, not Canvas or Three.js**. Ray diagrams use the thin (paraxial) model so the rays meet exactly at the image
+  given by the formula; the parallel-beam and refraction sims trace each ray exactly.
+- **Navigation** is by URL hash (`index.html#/laws`). The sidebar has a "Back to Lab" link to `../../index.html`.
+- **Modes**: "Present" shows presenter notes (questions to ask, timings); "Explore" shows tasks to try. Internally
+  these are still `mode-teacher` / `mode-student` and `sec.teacher` in `content.js` — the names a visitor sees were
+  changed to follow the branding rule. A "Start the 40-minute lesson" button runs a timed bar through ten stops.
+- **Branding rule applied**: no grade or class labels, no chapter, figure or activity numbers, no syllabus names in
+  any visible text. Parts that go further (pole, focus, ray diagrams, formulas, refraction) carry an "Enrichment"
+  badge. Keep new text in `js/content.js` to the same rule.
+- **Progress** is kept in `localStorage` key `light-mirrors-lenses-v1`.
+- **Home card**: class `optics`, colour `--color-optics: #DB8F00` in `css/style.css`.
+- **Tests**: `node experiments/light/tests/optics-tests.js` (physics, no dependencies) and
+  `experiments/light/tests/ui-tests.node.js` (presses every control in jsdom; install jsdom *outside* the repo and
+  point `NODE_PATH` at it — the repo itself stays free of `package.json`). `tests/tests.html` runs the physics checks
+  in a browser and is linked from the module's first page. Run both after any change to the module.
+- Test hook: `window.LightApp` (`go`, `show`, `lesson`, `quiz`, `setMode`, ...).
 
 ## How to Add a New Experiment
 

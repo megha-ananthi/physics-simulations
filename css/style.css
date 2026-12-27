@@ -20,6 +20,9 @@
     --color-pressure: #0277BD;
     --color-pressure-light: #E1F5FE;
     --color-pressure-glow: rgba(2, 119, 189, 0.3);
+    --color-optics: #DB8F00;
+    --color-optics-light: #FFF4D9;
+    --color-optics-glow: rgba(219, 143, 0, 0.3);
     --color-bg: #F5F0FF;
     --color-bg-dark: #E8E0F5;
     --color-text: #2D2D2D;
@@ -216,6 +219,10 @@ a {
     background: var(--color-pressure);
 }
 
+.legend-badge.optics {
+    background: var(--color-optics);
+}
+
 .legend-badge .badge-icon {
     font-size: 1.1rem;
 }
@@ -256,6 +263,7 @@ a {
 .experiment-card:nth-child(5) { animation-delay: 0.5s; }
 .experiment-card:nth-child(6) { animation-delay: 0.6s; }
 .experiment-card:nth-child(7) { animation-delay: 0.7s; }
+.experiment-card:nth-child(8) { animation-delay: 0.8s; }
 
 .experiment-card:hover {
     transform: translateY(-8px) scale(1.02);
@@ -287,6 +295,10 @@ a {
     border-top-color: var(--color-pressure);
 }
 
+.experiment-card.optics {
+    border-top-color: var(--color-optics);
+}
+
 /* Category glow on hover */
 .experiment-card.magnetic:hover {
     box-shadow: 0 8px 30px var(--color-magnetic-glow), var(--shadow-card-hover);
@@ -306,6 +318,10 @@ a {
 
 .experiment-card.pressure:hover {
     box-shadow: 0 8px 30px var(--color-pressure-glow), var(--shadow-card-hover);
+}
+
+.experiment-card.optics:hover {
+    box-shadow: 0 8px 30px var(--color-optics-glow), var(--shadow-card-hover);
 }
 
 /* --- Card Badge --- */
@@ -340,6 +356,10 @@ a {
 
 .pressure .card-badge {
     background: var(--color-pressure);
+}
+
+.optics .card-badge {
+    background: var(--color-optics);
 }
 
 /* --- Card Icon --- */
@@ -397,6 +417,10 @@ a {
 
 .pressure .card-cta {
     color: var(--color-pressure);
+}
+
+.optics .card-cta {
+    color: var(--color-optics);
 }
 
 .card-cta .arrow {

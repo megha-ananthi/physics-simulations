@@ -453,9 +453,9 @@ async function main() {
   App.show('laws');
   var tpanel = d.querySelector('#main .teacher-panel'), spanel = d.querySelector('#main .student-panel');
   click(w, d.getElementById('modeStudent'));
-  ok(d.body.classList.contains('mode-student') && w.getComputedStyle(tpanel).display === 'none' && w.getComputedStyle(spanel).display !== 'none', 'Student exploration mode hides the teacher guide and shows the tasks');
+  ok(d.body.classList.contains('mode-student') && w.getComputedStyle(tpanel).display === 'none' && w.getComputedStyle(spanel).display !== 'none', 'Explore mode hides the presenter notes and shows the tasks');
   click(w, d.getElementById('modeTeacher'));
-  ok(d.body.classList.contains('mode-teacher') && w.getComputedStyle(tpanel).display !== 'none' && w.getComputedStyle(spanel).display === 'none', 'Teacher demonstration mode shows the teacher guide');
+  ok(d.body.classList.contains('mode-teacher') && w.getComputedStyle(tpanel).display !== 'none' && w.getComputedStyle(spanel).display === 'none', 'Present mode shows the presenter notes');
   var ph = tpanel.querySelector('.panel-head'); click(w, ph); ok(tpanel.querySelector('.panel-body').hidden, 'the teacher guide can be folded away'); click(w, ph);
   var ts = d.getElementById('textSize'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '1' && /large/.test(ts.textContent), 'Text size → large'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '2', 'Text size → extra large'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '0', 'Text size → back to normal');
   var fb = d.getElementById('fullBtn'); click(w, fb); ok(d.body.classList.contains('board') && /Leave/.test(fb.textContent), 'Smartboard button switches the large layout on'); click(w, fb); ok(!d.body.classList.contains('board'), '…and off');

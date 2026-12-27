@@ -1,17 +1,16 @@
 /*
- * content.js — all the words of the lesson: explanations, teacher questions,
+ * content.js — all the words of the lesson: explanations, presenter questions,
  * prediction activities, experiments and the question bank.
  *
- * A teacher can edit the text here without touching the simulation code.
- * Source: NCERT "Curiosity", Science textbook for Grade 8, Chapter 10
- * "Light: Mirrors and Lenses". Parts marked "enrich" go beyond that chapter
- * and follow NCERT Class 10 Science, Chapter 9 "Light – Reflection and Refraction".
+ * The text can be edited here without touching the simulation code.
+ * Parts marked "enrich" go a step further (pole, focus, ray diagrams, the
+ * mirror and lens formulas, refraction, real and virtual images).
+ *
+ * Site branding rule: no school names, class or grade levels, curriculum
+ * chapter references or "For Teachers" sections in any text a visitor sees.
  */
 (function (root) {
   'use strict';
-
-  var G8 = 'NCERT Curiosity, Grade 8, Chapter 10';
-  var G10 = 'NCERT Science, Class 10, Chapter 9';
 
   /* ------------------------------------------------------------------ the 40-minute guided lesson */
   var plan = [
@@ -38,11 +37,11 @@
       before: [{ q: 'Have you ever seen your face look bigger, smaller or upside down in a shiny object?', a: 'A steel spoon, a steel bowl, a car door, a shop mirror.' }],
       during: [{ q: 'Car side mirrors say “Objects in mirror are closer than they appear.” Why would anyone write that?', a: 'Take guesses. Do not correct yet. The answer comes in “Applications”: a convex mirror makes images smaller, so vehicles look farther away than they are.' }],
       after: [{ q: 'Which goal sounds most interesting to you?', a: 'Take two or three answers. Come back to the goals at the end of the lesson.' }],
-      tip: 'Press “Start the 40-minute lesson”. A bar at the top then leads you through ten stops with a timer. Every other page is there for extra periods and for students to explore.'
+      tip: 'Press “Start the 40-minute lesson”. A bar at the top then leads you through ten stops with a timer. Every other page is there for extra sessions and for free exploring.'
     },
     blocks: [
       { t: 'hero' },
-      { t: 'h', text: 'By the end of this chapter, you can…' },
+      { t: 'h', text: 'By the end of this lesson, you can…' },
       { t: 'key', items: ['Explain how we see things.', 'State the two laws of reflection.', 'Describe the image formed by a plane mirror.', 'Tell a concave mirror from a convex mirror.', 'Say how the image in a curved mirror changes with distance.', 'Tell a convex lens from a concave lens.', 'Tell a real image from a virtual image.', 'Explain where each mirror or lens is used, and why.'] },
       { t: 'h', text: 'A puzzle to begin' },
       { t: 'p', html: 'Meena visited a science centre. In one mirror her face looked very <b>large</b>. Her brother, standing a little farther away, looked <b>upside down</b>. In another mirror she saw a <b>tiny</b> Meena. A guide smiled: “These are not plane mirrors. They are curved mirrors.” How can a mirror do that? Let us find out.' },
@@ -52,12 +51,12 @@
         { title: 'Predict first', text: 'Each topic begins with a question. Guess first, then test your guess in the simulation.' },
         { title: 'Drag and explore', text: 'Drag anything with a round handle. Sliders do the same job. “Reset experiment” puts everything back.' },
         { title: 'Step-by-step', text: 'Most simulations can build the diagram one step at a time with a short explanation.' },
-        { title: 'Two modes', text: 'Teacher mode shows a teacher guide with questions to ask. Student mode shows tasks to explore.' }
+        { title: 'Two modes', text: 'Present mode shows presenter notes with questions to ask. Explore mode shows tasks to try on your own.' }
       ] },
       { t: 'h', text: 'Colour code in every diagram' },
       { t: 'legend' },
-      { t: 'note', html: '<b>Textbook link.</b> The content follows ' + G8 + ' (“Light: Mirrors and Lenses”). Topics marked <span class="badge badge-enrich">Enrichment</span> go beyond the Grade 8 textbook. They follow ' + G10 + ' and are a bridge to Grade 10.' },
-      { t: 'note', html: '<b>Are the diagrams correct?</b> Every ray is calculated from the laws of reflection and refraction, not drawn by hand. <a href="tests/tests.html">Open the physics checks</a> to see the calculations tested against the textbook rules.' }
+      { t: 'note', html: '<b>What is Enrichment?</b> Topics marked <span class="badge badge-enrich">Enrichment</span> go a step further: pole, focus, ray diagrams, the mirror and lens formulas, refraction, and real and virtual images. You can skip them the first time.' },
+      { t: 'note', html: '<b>Are the diagrams correct?</b> Every ray is calculated from the laws of reflection and refraction, not drawn by hand. <a href="tests/tests.html">Open the physics checks</a> to see the calculations tested against the rules of optics.' }
     ]
   });
 
@@ -138,7 +137,7 @@
     objectives: ['Name the incident ray, the reflected ray and the normal.', 'Measure the angle of incidence and the angle of reflection from the normal.'],
     teacher: {
       time: '4 min',
-      before: [{ q: 'To study reflection like scientists we need a few special words. Which line do you think we measure angles from: the mirror or something else?', a: 'From the normal, a line at 90° to the mirror. Students will see it in step 3.' }],
+      before: [{ q: 'To study reflection like scientists we need a few special words. Which line do you think we measure angles from: the mirror or something else?', a: 'From the normal, a line at 90° to the mirror. It appears in step 3.' }],
       during: [{ q: 'Press “Step-by-step”. Before each step ask: what do you think comes next?', a: 'Mirror → incident ray → normal → reflected ray → the two angles.' },
         { q: 'The incident ray makes 30° with the mirror. What is the angle of incidence?', a: '90° − 30° = 60°. Use the readout “Angle between ray and mirror” to show it.' }],
       after: [{ q: 'What is the point where the incident ray strikes the mirror called?', a: 'The point of incidence, O.' },
@@ -146,7 +145,7 @@
       tip: 'Common mistake: measuring angles from the mirror surface. Say it aloud with the class: “Always measure from the normal.”'
     },
     blocks: [
-      { t: 'table', caption: 'Words we use for reflection (textbook Fig. 10.9)', head: ['Word', 'Meaning'], rows: [
+      { t: 'table', caption: 'Words we use for reflection', head: ['Word', 'Meaning'], rows: [
         ['Incident ray', 'The ray of light that falls on the mirror.'],
         ['Point of incidence (O)', 'The point where the incident ray strikes the mirror.'],
         ['Normal', 'A line drawn at 90° to the mirror at the point of incidence.'],
@@ -172,18 +171,18 @@
         { q: 'Bend the paper. Why does the reflected beam disappear from it?', a: 'The reflected beam stays in the same plane as the incident beam and the normal. The bent part of the paper is now a different plane.' }],
       after: [{ q: 'Do the laws of reflection work for a spoon?', a: 'Yes. They are true for every ray at every kind of mirror.' },
         { q: 'In a real experiment the two angles may differ by a degree. Why?', a: 'Small errors in drawing and measuring. Done carefully, they are equal.' }],
-      tip: 'This page follows textbook Activities 10.4 and 10.5. If you have a torch, a comb and a mirror strip, do the real activity first and use the simulation to check the readings.'
+      tip: 'If you have a torch, a comb and a mirror strip, do the real activity first and use the simulation to check the readings.'
     },
     blocks: [
       { t: 'predict', id: 'p-law1', q: 'A thin beam of light hits a plane mirror at 30° to the normal. At what angle to the normal will it bounce off?',
         options: ['15°', '30°', '60°'], answer: 1,
         explain: 'It leaves at 30°. Check it in the simulation: choose 30° and read ∠r. Then record three more readings.' },
-      { t: 'sim', id: 's-laws', kind: 'reflection', opts: { record: true, title: 'Activity 10.4: is ∠i equal to ∠r?' } },
+      { t: 'sim', id: 's-laws', kind: 'reflection', opts: { record: true, title: 'Activity: is ∠i equal to ∠r?' } },
       { t: 'law', n: 'First law of reflection', html: 'The angle of incidence is equal to the angle of reflection. &nbsp; <b>∠i = ∠r</b>' },
       { t: 'predict', id: 'p-law2', q: 'The reflected beam falls on a part of the paper that sticks out beyond the table. We bend that part down. Will we still see the beam on it?',
         options: ['Yes, the beam bends with the paper', 'No, the beam disappears from the paper'], answer: 1,
         explain: 'The beam disappears from the bent paper. Light keeps going straight in its own plane.' },
-      { t: 'sim', id: 's-law2', kind: 'secondlaw', opts: { title: 'Activity 10.5: bend the paper' } },
+      { t: 'sim', id: 's-law2', kind: 'secondlaw', opts: { title: 'Activity: bend the paper' } },
       { t: 'law', n: 'Second law of reflection', html: 'The incident ray, the normal to the mirror at the point of incidence, and the reflected ray all lie in the same plane.' },
       { t: 'reveal', title: 'Quick check', items: [
         { q: 'The angle of incidence is 40°. What angle does the reflected ray make with the mirror?', a: '50°. The reflected ray makes 40° with the normal, so 90° − 40° = 50° with the mirror.' },
@@ -214,7 +213,7 @@
       ] },
       { t: 'widget', id: 'w-lateral', kind: 'lateral' },
       { t: 'widget', id: 'w-letters', kind: 'letters' },
-      { t: 'note', html: '<b>Textbook link.</b> Lateral inversion is seen in all three kinds of mirrors: plane, concave and convex (section 10.2).' }
+      { t: 'note', html: '<b>Good to know.</b> Lateral inversion is seen in all three kinds of mirrors: plane, concave and convex.' }
     ]
   });
 
@@ -254,18 +253,18 @@
         { q: 'Bring the “toy” very close to the inner side. What changes?', a: 'The image becomes upright and bigger.' }],
       after: [{ q: 'A shiny steel ball: is it a concave or a convex mirror?', a: 'Convex. Its outer surface bulges out.' },
         { q: 'In the mirror symbol, which side is shiny: the side with slanting lines or the side without?', a: 'The side without lines. The lines mark the back.' }],
-      tip: 'Textbook Activity 10.1 needs one large, shiny spoon per pair. Memory trick: “concave caves in”.'
+      tip: 'The real spoon activity needs one large, shiny spoon per pair. Memory trick: “concave caves in”.'
     },
     blocks: [
       { t: 'p', html: 'A shiny spoon acts like a mirror. But it is not flat. On its <b>inner side</b> your face looks upside down. On its <b>outer side</b> your face looks upright but smaller. Curved mirrors like this are called <b>spherical mirrors</b>.' },
       { t: 'sim', id: 's-slice', kind: 'slice' },
-      { t: 'note', html: '<b>A step further (textbook).</b> Real spherical mirrors are not cut from glass balls. A flat piece of glass is ground and polished into a curve and then given a thin shiny coating.' },
+      { t: 'note', html: '<b>A step further.</b> Real spherical mirrors are not cut from glass balls. A flat piece of glass is ground and polished into a curve and then given a thin shiny coating.' },
       { t: 'predict', id: 'p-spoon', q: 'You hold a spoon at arm’s length and look at the inner (hollow) side. How does your face look?',
         options: ['Upright and bigger', 'Upright and smaller', 'Upside down', 'Exactly as in a plane mirror'], answer: 2,
         explain: 'At arm’s length your face is far from the small curved mirror, so the image is upside down. Try it below: choose the inner side and move the toy away.' },
-      { t: 'sim', id: 's-spoon', kind: 'curved', opts: { simple: true, title: 'Activity 10.1: the spoon puzzle', hint: 'The inner side of a spoon is a concave mirror. The outer side is a convex mirror. Move the toy close, then far.',
+      { t: 'sim', id: 's-spoon', kind: 'curved', opts: { simple: true, title: 'Activity: the spoon puzzle', hint: 'The inner side of a spoon is a concave mirror. The outer side is a convex mirror. Move the toy close, then far.',
         hide: ['formula', 'f'], state: { d: 60, f: 12 } } },
-      { t: 'table', caption: 'Telling mirrors apart (Activities 10.2 and 10.3)', head: ['Test', 'Plane', 'Concave', 'Convex'], rows: [
+      { t: 'table', caption: 'Telling mirrors apart', head: ['Test', 'Plane', 'Concave', 'Convex'], rows: [
         ['Look from the side', 'Flat', 'A dip in the middle', 'A bulge in the middle'],
         ['Your face, close up', 'Same size, upright', 'Bigger, upright', 'Smaller, upright'],
         ['An object far away', 'Upright', 'Upside down', 'Upright, small']
@@ -284,14 +283,14 @@
         { q: 'Where must the object be for a same-size image in a concave mirror?', a: 'At C (twice the focal length). The image is also at C, real and inverted.' }],
       after: [{ q: 'A dentist holds a concave mirror very close to a tooth. Why?', a: 'The tooth is closer than F, so the image is erect and enlarged.' },
         { q: 'Which mirror would you use to see a large area behind your scooter?', a: 'A convex mirror. It gives an erect, smaller image of a wide area.' }],
-      tip: 'The Grade 8 textbook describes these images in words (Activity 10.3). P, F, C and the ray diagrams are enrichment from Class 10. For a pure Grade 8 lesson, untick “Show rays” and “Show P, F and C”.'
+      tip: 'A first lesson can describe these images in words only. P, F, C and the ray diagrams are enrichment. To keep it simple, untick “Show rays” and “Show P, F and C”.'
     },
     blocks: [
       { t: 'predict', id: 'p-curved', q: 'A toy is kept very close to a concave mirror. How does its image look?',
         options: ['Erect and enlarged', 'Erect and diminished', 'Inverted and enlarged', 'Inverted and diminished'], answer: 0,
         explain: 'Very close to a concave mirror, the image is erect and enlarged. Move the object away and watch it flip.' },
       { t: 'sim', id: 's-curved', kind: 'curved' },
-      { t: 'table', caption: 'What the textbook says (section 10.2)', head: ['', 'Plane mirror', 'Concave mirror', 'Convex mirror'], rows: [
+      { t: 'table', caption: 'Images in mirrors, in words', head: ['', 'Plane mirror', 'Concave mirror', 'Convex mirror'], rows: [
         ['Object close to the mirror', 'Erect, same size', 'Erect, enlarged', 'Erect, diminished'],
         ['Object moved away', 'Erect, same size', 'Becomes inverted; enlarged at first, then smaller', 'Stays erect; becomes slightly smaller'],
         ['Lateral inversion', 'Yes', 'Yes', 'Yes']
@@ -318,18 +317,18 @@
         { q: 'Put the paper in the light. Where is the bright patch smallest?', a: 'At one distance only: where the beams meet. In sunlight that spot gets very hot.' }],
       after: [{ q: 'Which mirror is a converging mirror? Which is a diverging mirror?', a: 'Concave converges. Convex diverges.' },
         { q: 'Can a convex mirror burn paper with sunlight?', a: 'No. Its reflected rays spread out and never really meet.' }],
-      tip: 'Safety for the real Activity 10.7: never look at the Sun or at sunlight reflected by a mirror. The burning demonstration is done only by the teacher, outdoors, with water or sand ready.'
+      tip: 'Safety for the real sunlight activity: never look at the Sun or at sunlight reflected by a mirror. The burning demonstration is done only by an adult, outdoors, with water or sand ready.'
     },
     blocks: [
       { t: 'predict', id: 'p-beams', q: 'Many parallel beams of light fall on a concave mirror. What do the reflected beams do?',
         options: ['Stay parallel', 'Come closer together and meet', 'Spread out'], answer: 1,
         explain: 'A concave mirror converges light. Try all three mirrors below.' },
-      { t: 'sim', id: 's-beams', kind: 'beams', opts: { family: 'mirror', title: 'Activity 10.6: parallel beams on three mirrors', hint: 'Choose a mirror. Each beam is traced with the law of reflection at the exact point where it lands.' } },
+      { t: 'sim', id: 's-beams', kind: 'beams', opts: { family: 'mirror', title: 'Activity: parallel beams on three mirrors', hint: 'Choose a mirror. Each beam is traced with the law of reflection at the exact point where it lands.' } },
       { t: 'key', items: ['Plane mirror: the reflected beams stay parallel.', 'Concave mirror: the reflected beams converge (come closer).', 'Convex mirror: the reflected beams diverge (spread out).', 'Every single ray still obeys both laws of reflection.'] },
       { t: 'h', text: 'A concave mirror can concentrate sunlight' },
-      { t: 'p', html: 'Rays from the Sun are parallel. A concave mirror brings them to one sharp, bright spot. The spot becomes hot enough to burn paper (Activity 10.7). Devices that concentrate sunlight with mirrors or lenses are called <b>solar concentrators</b>.' },
-      { t: 'sim', id: 's-sun', kind: 'beams', opts: { family: 'mirror', paper: true, title: 'Activity 10.7: find the bright spot', hint: 'Drag the paper towards the mirror and away from it. Find the place where the patch of light is smallest.', hide: ['source', 'bx'] } },
-      { t: 'safety', html: '<b>Safety.</b> Never look at the Sun, or at sunlight reflected by a mirror. Do the real activity only with your teacher.' },
+      { t: 'p', html: 'Rays from the Sun are parallel. A concave mirror brings them to one sharp, bright spot. The spot becomes hot enough to burn paper. Devices that concentrate sunlight with mirrors or lenses are called <b>solar concentrators</b>.' },
+      { t: 'sim', id: 's-sun', kind: 'beams', opts: { family: 'mirror', paper: true, title: 'Activity: find the bright spot', hint: 'Drag the paper towards the mirror and away from it. Find the place where the patch of light is smallest.', hide: ['source', 'bx'] } },
+      { t: 'safety', html: '<b>Safety.</b> Never look at the Sun, or at sunlight reflected by a mirror. Do the real activity only with an adult.' },
       { t: 'enrich', title: 'The focus', html: '<p>The point where rays parallel to the principal axis meet after reflection is the <b>principal focus F</b> of the concave mirror. Its distance from the mirror is the focal length. For a convex mirror the rays only seem to come from F, behind the mirror. In the simulation F is marked in pink. Rays far from the axis meet a little closer to a real spherical mirror; that is why mirrors in ray diagrams are kept small.</p>' }
     ]
   });
@@ -339,13 +338,13 @@
     objectives: ['A lens is a piece of transparent material with curved surfaces.', 'Convex lens: thicker in the middle. Concave lens: thicker at the edges.', 'A convex lens converges light. A concave lens diverges light.'],
     teacher: {
       time: '4 min (extra period)',
-      before: [{ q: 'Put a drop of water on an oiled plastic strip and hold it over printed text. Will the letters look bigger, smaller or the same?', a: 'Bigger. The curved drop acts like a tiny lens (Activity 10.8).' },
+      before: [{ q: 'Put a drop of water on an oiled plastic strip and hold it over printed text. Will the letters look bigger, smaller or the same?', a: 'Bigger. The curved drop acts like a tiny lens.' },
         { q: 'How is a lens different from a mirror?', a: 'Light passes through a lens. We see things through a lens, but in a mirror.' }],
       during: [{ q: 'Parallel beams pass through a glass plate, a convex lens and a concave lens. What happens each time?', a: 'Plate: straight through. Convex: converge. Concave: diverge.' },
         { q: 'Look at the convex lens. Towards which part does each beam bend: the thick part or the thin part?', a: 'Towards the thicker part. That is an easy rule for both lenses.' }],
       after: [{ q: 'A lens is thin at the centre and thick at the edges. Name it.', a: 'A concave lens.' },
         { q: 'Which lens can burn paper in sunlight? Why not the other?', a: 'A convex lens: it converges sunlight to a spot. A concave lens spreads the light.' }],
-      tip: 'The Grade 8 textbook says lenses converge or diverge light. The word “refraction” and Snell’s law are enrichment from Class 10.'
+      tip: 'A first lesson only needs: lenses converge or diverge light. The word “refraction” and Snell’s law are enrichment.'
     },
     blocks: [
       { t: 'p', html: 'Through a flat window pane, things look the same size. Through a transparent material with a <b>curved</b> surface, they look different. A drop of water makes the letters under it look bigger. A <b>lens</b> is a piece of transparent material, usually glass or plastic, with curved surfaces.' },
@@ -357,11 +356,11 @@
       { t: 'predict', id: 'p-lensbeam', q: 'Parallel beams of light pass through a concave lens. What happens to them?',
         options: ['They pass straight through', 'They come together and meet', 'They spread out'], answer: 2,
         explain: 'A concave lens diverges light. Check all three glass pieces below.' },
-      { t: 'sim', id: 's-lensbeams', kind: 'beams', opts: { family: 'lens', title: 'Activity 10.10: parallel beams through glass', hint: 'Each beam is traced through the real shape of the lens: it bends when it enters the glass and again when it leaves.' } },
+      { t: 'sim', id: 's-lensbeams', kind: 'beams', opts: { family: 'lens', title: 'Activity: parallel beams through glass', hint: 'Each beam is traced through the real shape of the lens: it bends when it enters the glass and again when it leaves.' } },
       { t: 'h', text: 'A convex lens can concentrate sunlight' },
-      { t: 'sim', id: 's-lenssun', kind: 'beams', opts: { family: 'lens', paper: true, title: 'Activity 10.11: can a lens burn paper?', hint: 'Drag the paper. Find the smallest, brightest spot. Then try the concave lens.', hide: ['source', 'bx'] } },
+      { t: 'sim', id: 's-lenssun', kind: 'beams', opts: { family: 'lens', paper: true, title: 'Activity: can a lens burn paper?', hint: 'Drag the paper. Find the smallest, brightest spot. Then try the concave lens.', hide: ['source', 'bx'] } },
       { t: 'safety', html: '<b>Safety.</b> Do not look at the Sun directly or through a lens. It can damage your eyes.' },
-      { t: 'enrich', title: 'Why does a lens bend light? Refraction', html: '<p>Light travels at different speeds in different materials. When it passes at a slant from air into glass or water, it changes direction. This bending is called <b>refraction</b>. A ray that enters along the normal does not bend. A pencil standing in a glass of water looks bent for the same reason (textbook question 12).</p>' },
+      { t: 'enrich', title: 'Why does a lens bend light? Refraction', html: '<p>Light travels at different speeds in different materials. When it passes at a slant from air into glass or water, it changes direction. This bending is called <b>refraction</b>. A ray that enters along the normal does not bend. A pencil standing in a glass of water looks bent for the same reason.</p>' },
       { t: 'sim', id: 's-refraction', kind: 'refraction' }
     ]
   });
@@ -377,14 +376,14 @@
         { q: 'Hold the object closer than F₁. Which everyday tool works like this?', a: 'A magnifying glass.' }],
       after: [{ q: 'You lift a magnifying glass away from the page. The print becomes blurred and then upside down. Why?', a: 'The page is now farther than the focal length, so the image is no longer erect.' },
         { q: 'Which lens always forms an erect, smaller image?', a: 'A concave lens.' }],
-      tip: 'The Grade 8 textbook describes these images in words (Activity 10.9). O, F₁, F₂ and ray diagrams are enrichment from Class 10.'
+      tip: 'A first lesson can describe these images in words only. O, F₁, F₂ and the ray diagrams are enrichment.'
     },
     blocks: [
       { t: 'predict', id: 'p-lens', q: 'A small object is seen through a convex lens from far away. How does it look?',
         options: ['Erect and enlarged', 'Erect and diminished', 'Inverted', 'It cannot be seen'], answer: 2,
         explain: 'Far from a convex lens the object appears inverted. Close to the lens it appears erect and enlarged. Move the object and see.' },
       { t: 'sim', id: 's-lens', kind: 'lens' },
-      { t: 'table', caption: 'What the textbook says (section 10.4)', head: ['', 'Convex lens', 'Concave lens'], rows: [
+      { t: 'table', caption: 'Images through lenses, in words', head: ['', 'Convex lens', 'Concave lens'], rows: [
         ['Object close to the lens', 'Erect, enlarged', 'Erect, diminished'],
         ['Object moved away', 'Becomes inverted; enlarged at first, then smaller', 'Stays erect and diminished'],
         ['What it does to light', 'Converges', 'Diverges']
@@ -410,11 +409,11 @@
       during: [{ q: 'Move the screen. Why is the picture sharp at one distance only?', a: 'The rays from each point of the candle meet at one distance only. Nearer or farther, they are spread over a patch.' },
         { q: 'Now bring the candle very close to the lens. Can you find any place for the screen?', a: 'No. The rays spread out after the lens. The image is virtual.' }],
       after: [{ q: 'Is the picture on a cinema screen real or virtual?', a: 'Real. It is formed on the screen.' },
-        { q: 'The bright spot of the Sun on paper in Activity 10.7: real or virtual?', a: 'Real. It is caught on the paper.' }],
-      tip: 'The words “real” and “virtual” are enrichment for Grade 8. The textbook uses erect, inverted, enlarged and diminished. The screen test is the simplest way to tell real from virtual.'
+        { q: 'The bright spot of the Sun on paper, made by a concave mirror: real or virtual?', a: 'Real. It is caught on the paper.' }],
+      tip: 'The words “real” and “virtual” are enrichment. A first lesson uses erect, inverted, enlarged and diminished. The screen test is the simplest way to tell real from virtual.'
     },
     blocks: [
-      { t: 'enrichbanner', html: 'The Grade 8 textbook describes images as erect or inverted, enlarged or diminished. The words <b>real</b> and <b>virtual</b> are used from Class 10 onwards.' },
+      { t: 'enrichbanner', html: 'So far we described images as erect or inverted, enlarged or diminished. The words <b>real</b> and <b>virtual</b> go a step further.' },
       { t: 'table', caption: 'Two kinds of image', head: ['', 'Real image', 'Virtual image'], rows: [
         ['Light rays', 'really meet at the image', 'only seem to come from the image'],
         ['On a screen?', 'Yes', 'No'],
@@ -455,17 +454,17 @@
     blocks: [
       { t: 'p', html: 'For every device ask two questions. <b>Which mirror or lens is it?</b> <b>Why that one?</b> Tap a card to check.' },
       { t: 'apps', id: 'a-cards', items: [
-        { name: 'Side mirror of a vehicle', icon: '🚗', uses: 'Convex mirror', why: 'It always forms an erect image, smaller than the vehicles, of a much wider area of the road behind.', src: 'Textbook Fig. 10.7a' },
-        { name: 'Mirror at a sharp road bend', icon: '🛣️', uses: 'Convex mirror', why: 'Drivers from both sides can see the other side, so collisions are prevented.', src: 'Textbook Fig. 10.7b' },
-        { name: 'Surveillance mirror in a big store', icon: '🏬', uses: 'Convex mirror', why: 'One mirror shows a large area, which helps to deter theft.', src: 'Textbook Fig. 10.7c' },
-        { name: 'Reflector of a torch or headlight', icon: '🔦', uses: 'Concave mirror', why: 'With the bulb at the right place (the focus), the reflector sends out a strong beam.', src: 'Textbook Fig. 10.6a' },
-        { name: 'Dentist’s mirror', icon: '🦷', uses: 'Concave mirror', why: 'Held close to a tooth, it gives an enlarged, erect view of the tooth.', src: 'Textbook Fig. 10.6b' },
-        { name: 'Solar cooker and solar furnace', icon: '☀️', uses: 'Concave mirror', why: 'It concentrates sunlight into a small area to produce heat.', src: 'Textbook: solar concentrators' },
-        { name: 'Reflecting telescope', icon: '🔭', uses: 'Large concave mirror', why: 'A big concave mirror collects the faint light of stars.', src: 'Textbook: A step further' },
-        { name: 'Magnifying glass', icon: '🔍', uses: 'Convex lens', why: 'Held close to small print, it makes the letters appear erect and bigger.', src: 'Textbook Fig. 10.14' },
-        { name: 'Camera and our eye', icon: '📷', uses: 'Convex lens', why: 'It forms a small picture of things far away. The lens in our eye can even change its shape.', src: 'Textbook Fig. 10.20' },
-        { name: 'Eyeglasses', icon: '👓', uses: 'Convex or concave lenses', why: 'Lenses help the eye to see clearly.', src: 'Textbook Fig. 10.20a' },
-        { name: 'Dressing mirror', icon: '🪞', uses: 'Plane mirror', why: 'It shows an erect image of the same size.', src: 'Grade 7 recall' },
+        { name: 'Side mirror of a vehicle', icon: '🚗', uses: 'Convex mirror', why: 'It always forms an erect image, smaller than the vehicles, of a much wider area of the road behind.' },
+        { name: 'Mirror at a sharp road bend', icon: '🛣️', uses: 'Convex mirror', why: 'Drivers from both sides can see the other side, so collisions are prevented.' },
+        { name: 'Surveillance mirror in a big store', icon: '🏬', uses: 'Convex mirror', why: 'One mirror shows a large area, which helps to deter theft.' },
+        { name: 'Reflector of a torch or headlight', icon: '🔦', uses: 'Concave mirror', why: 'With the bulb at the right place (the focus), the reflector sends out a strong beam.' },
+        { name: 'Dentist’s mirror', icon: '🦷', uses: 'Concave mirror', why: 'Held close to a tooth, it gives an enlarged, erect view of the tooth.' },
+        { name: 'Solar cooker and solar furnace', icon: '☀️', uses: 'Concave mirror', why: 'It concentrates sunlight into a small area to produce heat.' },
+        { name: 'Reflecting telescope', icon: '🔭', uses: 'Large concave mirror', why: 'A big concave mirror collects the faint light of stars.' },
+        { name: 'Magnifying glass', icon: '🔍', uses: 'Convex lens', why: 'Held close to small print, it makes the letters appear erect and bigger.' },
+        { name: 'Camera and our eye', icon: '📷', uses: 'Convex lens', why: 'It forms a small picture of things far away. The lens in our eye can even change its shape.' },
+        { name: 'Eyeglasses', icon: '👓', uses: 'Convex or concave lenses', why: 'Lenses help the eye to see clearly.' },
+        { name: 'Dressing mirror', icon: '🪞', uses: 'Plane mirror', why: 'It shows an erect image of the same size.' },
         { name: 'Periscope', icon: '🌊', uses: 'Two plane mirrors', why: 'Each mirror turns the light through 90°, so we can see over a wall or above water.', src: 'Enrichment' }
       ] },
       { t: 'h', text: 'Torch: why must the bulb be at one special place?' },
@@ -478,13 +477,13 @@
       { t: 'note', html: '<b>“Objects in mirror are closer than they appear.”</b> A convex mirror makes every image smaller. Smaller things look farther away. So a vehicle seen in a side mirror is really closer than it looks.' },
       { t: 'h', text: 'Periscope: two plane mirrors' },
       { t: 'sim', id: 's-periscope', kind: 'periscope', opts: { enrich: true } },
-      { t: 'note', html: '<b>Our scientific heritage (textbook).</b> More than 800 years ago, in the time of Bhāskara II, astronomers used shallow bowls of water as mirrors. They looked at the reflected images of stars and planets through tubes set at suitable angles and measured their positions.' }
+      { t: 'note', html: '<b>Our scientific heritage.</b> More than 800 years ago, in the time of Bhāskara II, astronomers used shallow bowls of water as mirrors. They looked at the reflected images of stars and planets through tubes set at suitable angles and measured their positions.' }
     ]
   });
 
   sections.push({
     id: 'labs', num: 14, title: 'Interactive experiments', color: 'green',
-    objectives: ['Work like a scientist: ask, predict, do, observe, conclude.', 'Complete five virtual experiments from the textbook activities.'],
+    objectives: ['Work like a scientist: ask, predict, do, observe, conclude.', 'Complete five virtual experiments.'],
     teacher: {
       time: 'One extra period, or homework',
       before: [{ q: 'A good scientist changes only one thing at a time. In Experiment 1, what is the one thing we change?', a: 'The angle of incidence.' }],
@@ -494,7 +493,7 @@
     },
     blocks: [
       { t: 'p', html: 'Every experiment has the same steps: <b>Predict → Do → Observe → Conclude</b>. Always predict first. The checklist ticks itself as you work.' },
-      { t: 'safety', html: '<b>Lab safety for the real activities.</b> Never look at the Sun, directly or in a mirror or through a lens. Never shine light at anyone’s eyes. Hold mirrors and lenses by their edges. Burning-paper demonstrations are done only by the teacher.' },
+      { t: 'safety', html: '<b>Lab safety for the real activities.</b> Never look at the Sun, directly or in a mirror or through a lens. Never shine light at anyone’s eyes. Hold mirrors and lenses by their edges. Burning-paper demonstrations are done only by an adult.' },
       { t: 'labs' }
     ]
   });
@@ -515,7 +514,7 @@
   /* ------------------------------------------------------------------ experiments */
   var labs = [
     {
-      id: 'lab1', title: 'Experiment 1: the first law of reflection', ref: 'Textbook Activity 10.4',
+      id: 'lab1', title: 'Experiment 1: the first law of reflection',
       aim: 'To find out how the angle of reflection is related to the angle of incidence.',
       need: 'A plane mirror, a torch, a comb with one slit open, white paper, a protractor.',
       predict: { q: 'If the angle of incidence is made bigger, the angle of reflection will…', options: ['become smaller', 'stay the same', 'become bigger by the same amount'], answer: 2, explain: 'Test it: record readings at different angles.' },
@@ -529,7 +528,7 @@
       think: [{ q: 'Why should we measure the angles from the normal and not from the mirror?', a: 'That is how the angles are defined. It also works for curved mirrors, where the “surface direction” changes from point to point but each point still has a normal.' }]
     },
     {
-      id: 'lab2', title: 'Experiment 2: your image in a plane mirror', ref: 'Builds on Grade 7 and section 10.3',
+      id: 'lab2', title: 'Experiment 2: your image in a plane mirror',
       aim: 'To compare the distance of the object and the distance of the image from a plane mirror.',
       need: 'A mirror strip with a stand, graph paper, a small object.',
       predict: { q: 'The candle is moved from 10 cm to 20 cm in front of the mirror. The image will…', options: ['stay where it was', 'move to 20 cm behind the mirror', 'move to 40 cm behind the mirror'], answer: 1, explain: 'Record three different distances and compare.' },
@@ -542,7 +541,7 @@
       think: [{ q: 'You stand 1.5 m from a mirror. How far is your image from you?', a: '3 m: 1.5 m to the mirror and 1.5 m behind it.' }]
     },
     {
-      id: 'lab3', title: 'Experiment 3: images in curved mirrors', ref: 'Textbook Activity 10.3',
+      id: 'lab3', title: 'Experiment 3: images in curved mirrors',
       aim: 'To see how the image changes when an object is moved away from a concave and a convex mirror.',
       need: 'A concave mirror, a convex mirror, a small toy.',
       predict: { q: 'A toy is moved slowly away from a concave mirror. Its image…', options: ['stays erect and gets smaller', 'becomes inverted', 'does not change'], answer: 1, explain: 'Move the toy and watch for the flip.' },
@@ -557,9 +556,9 @@
       think: [{ q: 'How can you tell a concave mirror from a convex mirror without touching them?', a: 'Look at your face close up: bigger means concave, smaller means convex. A far object looks upside down only in the concave mirror.' }]
     },
     {
-      id: 'lab4', title: 'Experiment 4: collecting sunlight', ref: 'Textbook Activities 10.7 and 10.11',
+      id: 'lab4', title: 'Experiment 4: collecting sunlight',
       aim: 'To show that a concave mirror brings parallel rays of sunlight to one spot.',
-      need: 'A concave mirror, thin paper, a metre scale. Outdoors, with the teacher.',
+      need: 'A concave mirror, thin paper, a metre scale. Outdoors, with an adult.',
       predict: { q: 'We move the paper towards the mirror, starting far away. The patch of light on it will…', options: ['keep getting smaller', 'get smaller, then bigger again', 'stay the same size'], answer: 1, explain: 'There is one best distance. Find it.' },
       sim: { kind: 'beams', opts: { family: 'mirror', paper: true, title: 'Find the smallest, brightest spot', hide: ['source', 'bx'] } },
       goals: [
@@ -570,7 +569,7 @@
       think: [{ q: 'Why does the paper start to burn at that spot?', a: 'All the sunlight that falls on the mirror is collected on a tiny area, which produces a lot of heat.' }, { q: 'Name two devices that use this idea.', a: 'A solar cooker and a solar furnace.' }]
     },
     {
-      id: 'lab5', title: 'Experiment 5: looking through lenses', ref: 'Textbook Activity 10.9',
+      id: 'lab5', title: 'Experiment 5: looking through lenses',
       aim: 'To see how an object appears through a convex lens and a concave lens at different distances.',
       need: 'A convex lens, a concave lens, a lens holder, a small object.',
       predict: { q: 'Through a concave lens, a toy held at any distance looks…', options: ['erect and enlarged', 'erect and diminished', 'inverted'], answer: 1, explain: 'Check near and far.' },
@@ -607,7 +606,7 @@
       { diagram: 'box-converge', q: 'Parallel beams enter the box and come out as shown. What is hidden in the box?', options: ['A convex lens', 'A concave lens', 'A thin glass plate'], answer: 0, why: 'The beams come together: a convex (converging) lens.' },
       { diagram: 'box-diverge', q: 'Parallel beams enter the box and come out as shown. What is hidden in the box?', options: ['A convex lens', 'A concave lens', 'A thin glass plate'], answer: 1, why: 'The beams spread out: a concave (diverging) lens.' },
       { diagram: 'lens-concave', q: 'Name this lens.', options: ['Convex lens', 'Concave lens'], answer: 1, why: 'It is thicker at the edges than in the middle.' },
-      { diagram: 'angle-40', q: 'The angle of incidence is 40°. What is the angle marked “?” between the reflected ray and the mirror?', options: ['40°', '45°', '50°', '60°'], answer: 2, why: 'The reflected ray makes 40° with the normal, so 90° − 40° = 50° with the mirror (textbook question 1).' }
+      { diagram: 'angle-40', q: 'The angle of incidence is 40°. What is the angle marked “?” between the reflected ray and the mirror?', options: ['40°', '45°', '50°', '60°'], answer: 2, why: 'The reflected ray makes 40° with the normal, so 90° − 40° = 50° with the mirror.' }
     ],
     predict: [
       { sim: 'curved', state: { type: 'concave', d: 45, f: 15, h: 8 }, q: 'The object is far from a concave mirror (beyond C). Predict the image.', options: NATURE, expect: { erect: false, size: 'diminished' }, why: 'Far from a concave mirror the image is inverted and smaller.' },
@@ -617,7 +616,7 @@
       { sim: 'lens', state: { type: 'concave', d: 30, f: 15, h: 8 }, q: 'The object is seen through a concave lens. Predict the image.', options: NATURE, expect: { erect: true, size: 'diminished' }, why: 'A concave lens always gives an erect, diminished image.' }
     ],
     match: [
-      { title: 'Match each mirror or lens with what it does (textbook question 9)', pairs: [
+      { title: 'Match each mirror or lens with what it does', pairs: [
         ['Concave mirror', 'Spherical mirror whose reflecting surface curves inwards'],
         ['Convex mirror', 'Its image is always erect and diminished'],
         ['Convex lens', 'An object seen through it may appear inverted at some distance'],
@@ -643,7 +642,7 @@
     ]
   };
 
-  /* ------------------------------------------------------------------ tasks shown in "Student exploration" mode */
+  /* ------------------------------------------------------------------ tasks shown in "Explore" mode */
   var explore = {
     home: ['Read the goals. Which one do you already know something about?', 'Open any topic from the list on the left and try its simulation.'],
     light: ['Line up the three holes so that the eye sees the flame.', 'Now drag only the candle. What must you do to the cards to see it again?', 'Sort all eight objects without a mistake.'],
@@ -653,7 +652,7 @@
     plane: ['Type your name and read it in the mirror.', 'Find all 11 letters that look the same in a mirror.', 'Find a word that reads the same in a mirror (try MOM, WOW, TOOT).'],
     planeimage: ['Put the candle 100 cm from the mirror. Where is the image?', 'Move the eye. Does the image move?', 'Move the mirror 20 cm towards the candle. How far does the image move?'],
     spherical: ['Choose the inner side, then the outer side. Which is concave?', 'Spoon puzzle: find the distance at which the image flips.', 'Outer side of the spoon: can you ever make the image upside down?'],
-    curved: ['Concave mirror: find a same-size image. Where is the object?', 'Find the biggest erect image you can.', 'Convex mirror: try to make the image bigger than the object. Can you?', 'Tick “Show the Class 10 mirror formula” and check one answer with a calculator.'],
+    curved: ['Concave mirror: find a same-size image. Where is the object?', 'Find the biggest erect image you can.', 'Convex mirror: try to make the image bigger than the object. Can you?', 'Tick “Show the mirror formula” and check one answer with a calculator.'],
     beams: ['Send the beams to all three mirrors. Which one makes them meet?', 'Make the concave mirror more strongly curved. Where do the beams meet now?', 'Use the paper to find the smallest bright spot. How far is it from the mirror?'],
     lenses: ['Send the beams through all three glass pieces.', 'Find the smallest bright spot behind the convex lens.', 'Refraction: send the ray in along the normal. Does it bend?', 'Which bends light more: water, glass or diamond?'],
     lensimage: ['Convex lens: find a same-size image. Where is the object?', 'Make a magnifying glass: an erect, enlarged image.', 'Concave lens: try to get an inverted image. Can you?'],
@@ -663,5 +662,5 @@
     quiz: ['Take the exit quiz.', 'Then try the full assessment and beat your own score.']
   };
 
-  root.LessonContent = { plan: plan, sections: sections, labs: labs, quiz: quiz, explore: explore, sources: { g8: G8, g10: G10 } };
+  root.LessonContent = { plan: plan, sections: sections, labs: labs, quiz: quiz, explore: explore };
 }(typeof window !== 'undefined' ? window : this));

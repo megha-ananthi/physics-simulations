@@ -172,7 +172,7 @@
     if (!opts.static) {
       var head = H('div', { class: 'sim-head' }, rootEl);
       H('h3', { class: 'sim-title' }, head, title);
-      if (opts.enrich || cfg.enrich) { H('span', { class: 'badge badge-enrich', title: 'Beyond the Grade 8 textbook' }, head, 'Enrichment'); }
+      if (opts.enrich || cfg.enrich) { H('span', { class: 'badge badge-enrich', title: 'A step further' }, head, 'Enrichment'); }
       var hint = opts.hint || cfg.hint;
       if (hint) { H('p', { class: 'sim-hint' }, rootEl, hint); }
     }
@@ -625,7 +625,7 @@
         h += '<p class="verdict good">' + (q.ai < 0.5 ? 'The ray falls along the normal: ∠i = 0° and ∠r = 0°. The light goes straight back along the same path.' : '∠i = ∠r. The angle of incidence is equal to the angle of reflection.') + '</p>';
       }
       if (st.showRecord) {
-        h += '<table class="data"><caption>Observation table (like Table 10.1 in the textbook)</caption><thead><tr><th>Reading</th><th>Angle of incidence ∠i</th><th>Angle of reflection ∠r</th></tr></thead><tbody>';
+        h += '<table class="data"><caption>Observation table</caption><thead><tr><th>Reading</th><th>Angle of incidence ∠i</th><th>Angle of reflection ∠r</th></tr></thead><tbody>';
         if (!st.records.length) { h += '<tr><td colspan="3" class="muted">Set an angle, then press “Record this reading”.</td></tr>'; }
         st.records.forEach(function (r, k) { h += '<tr><td>' + (k + 1) + '</td><td>' + num(r.i, 1) + '°</td><td>' + num(r.r, 1) + '°</td></tr>'; });
         h += '</tbody></table>';
@@ -972,7 +972,7 @@
         { type: 'check', key: 'r2', label: 'Ray 2: through F', visible: en },
         { type: 'check', key: 'r3', label: 'Ray 3: through C', visible: en },
         { type: 'check', key: 'r4', label: 'Ray 4: to the pole P', visible: en },
-        { type: 'check', key: 'formula', label: 'Show the Class 10 mirror formula (enrichment)' }
+        { type: 'check', key: 'formula', label: 'Show the mirror formula (enrichment)' }
       ];
     },
     readout: function (st) {
@@ -993,7 +993,7 @@
       else if (d.real) { h += '<p class="verdict good">The reflected rays really meet, so this image is real. It can be caught on a screen. It is upside down.</p>'; }
       else { h += '<p class="verdict good">The object is very close. The reflected rays spread out and only seem to come from behind the mirror, so the image is virtual. It is erect and enlarged.</p>'; }
       if (st.formula) {
-        h += '<div class="formula"><span class="badge badge-enrich">Enrichment · NCERT Class 10</span> New Cartesian sign convention: distances to the left of the pole are negative.<br>' +
+        h += '<div class="formula"><span class="badge badge-enrich">Enrichment</span> New Cartesian sign convention: distances to the left of the pole are negative.<br>' +
           'u = ' + num(q.u, 1) + ' cm, f = ' + num(q.f, 1) + ' cm. &nbsp; 1/v + 1/u = 1/f &nbsp;→&nbsp; v = uf/(u − f) = ' + (d.atInfinity ? '∞' : '<b>' + num(q.res.v, 1) + ' cm</b>') +
           '. &nbsp; m = −v/u = ' + (d.atInfinity ? '∞' : '<b>' + num(q.res.m, 2) + '</b>') + '.</div>';
       }
@@ -1139,7 +1139,7 @@
         { type: 'check', key: 'r1', label: 'Ray 1: parallel to the axis', visible: en },
         { type: 'check', key: 'r2', label: 'Ray 2: through the optical centre O', visible: en },
         { type: 'check', key: 'r3', label: 'Ray 3: through F₁', visible: en },
-        { type: 'check', key: 'formula', label: 'Show the Class 10 lens formula (enrichment)' }
+        { type: 'check', key: 'formula', label: 'Show the lens formula (enrichment)' }
       ];
     },
     readout: function (st) {
@@ -1159,7 +1159,7 @@
       else if (d.real) { h += '<p class="verdict good">The rays really meet on the other side of the lens, so this image is real. It can be caught on a screen. It is upside down.</p>'; }
       else { h += '<p class="verdict good">The object is very close. The rays spread out after the lens and only seem to come from a point behind the object, so the image is virtual, erect and enlarged. This is how a magnifying glass works.</p>'; }
       if (st.formula) {
-        h += '<div class="formula"><span class="badge badge-enrich">Enrichment · NCERT Class 10</span> New Cartesian sign convention: distances to the left of the lens are negative.<br>' +
+        h += '<div class="formula"><span class="badge badge-enrich">Enrichment</span> New Cartesian sign convention: distances to the left of the lens are negative.<br>' +
           'u = ' + num(q.u, 1) + ' cm, f = ' + num(q.f, 1) + ' cm. &nbsp; 1/v − 1/u = 1/f &nbsp;→&nbsp; v = uf/(u + f) = ' + (d.atInfinity ? '∞' : '<b>' + num(q.res.v, 1) + ' cm</b>') +
           '. &nbsp; m = v/u = ' + (d.atInfinity ? '∞' : '<b>' + num(q.res.m, 2) + '</b>') + '.</div>';
       }
@@ -1444,7 +1444,7 @@
       else if (q.ai < 0.5) { h += '<p class="verdict good">The ray goes in along the normal. It does not bend.</p>'; }
       else if (st.dir === 'in') { h += '<p class="verdict good">Light slows down in ' + med.name + '. The ray bends <b>towards</b> the normal: ∠r is smaller than ∠i.</p>'; }
       else { h += '<p class="verdict good">Light speeds up in air. The ray bends <b>away from</b> the normal: ∠r is bigger than ∠i. This is why a pencil in water looks bent.</p>'; }
-      h += '<div class="formula"><span class="badge badge-enrich">Enrichment · NCERT Class 10</span> Refractive index of ' + med.name + ' = ' + med.n + ' (NCERT Class 10, Table 9.3). Snell’s law: sin i ÷ sin r is constant for a given pair of materials.' +
+      h += '<div class="formula"><span class="badge badge-enrich">Enrichment</span> Refractive index of ' + med.name + ' = ' + med.n + '. Snell’s law: sin i ÷ sin r is constant for a given pair of materials.' +
         (q.out && q.ai > 0.5 ? ' Here sin ' + num(q.ai, 1) + '° ÷ sin ' + num(q.ar, 1) + '° = ' + num(Math.sin(q.ai * DEG) / Math.sin(q.ar * DEG), 2) + '.' : '') + '</div>';
       return h;
     }

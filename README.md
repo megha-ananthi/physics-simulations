@@ -1,6 +1,6 @@
 # Physics Simulations Lab
 
-Interactive physics simulations demonstrating the **Magnetic**, **Heating**, and **Chemical** effects of electric current, plus **Types of Forces** and **Pressure, Winds & Storms** modules. Built for students to explore and learn through hands-on experimentation in their browser.
+Interactive physics simulations demonstrating the **Magnetic**, **Heating**, and **Chemical** effects of electric current, plus **Types of Forces**, **Pressure, Winds & Storms** and **Light: Mirrors and Lenses** modules. Built for students to explore and learn through hands-on experimentation in their browser.
 
 **A personal portfolio project by Megha Ananthi B**
 
@@ -50,11 +50,30 @@ earn all six to become a Weather Wizard.
 | **Clouds, Storms & Lightning** | The storm cycle, charging a cloud until lightning strikes, flash-to-bang timing, a lightning conductor you build, a stay-safe game |
 | **Cyclones** | Warm the sea and switch Earth's rotation on or off to spin up a cyclone, fly a drone into the eye, steer it to landfall |
 
+## Light: Mirrors and Lenses Module
+
+One page with 16 sections, opened from the **Light: Mirrors & Lenses** card. Every ray is calculated from the laws
+of reflection and refraction, not drawn by hand.
+
+| Part | What you do |
+|------|-------------|
+| **Light and reflection** | Line up three cards to see that light travels straight, compare smooth and rough surfaces, build the incident ray, normal and reflected ray step by step, and record readings for both laws of reflection |
+| **Mirrors** | Find the image in a plane mirror, write in mirror writing, solve the spoon puzzle, move an object in front of concave and convex mirrors, and send parallel beams to all three |
+| **Lenses** | Send beams through convex and concave lenses, find the bright spot, bend a ray into water, glass or diamond, and move an object in front of each lens |
+| **Real and virtual images** | Catch a sharp picture on a screen, then sort images into real and virtual |
+| **Applications** | Torch reflector, side mirror field of view, periscope, and a set of tap-to-check cards |
+| **Experiments and quizzes** | Five virtual experiments with self-ticking goals, a 5-question exit quiz and a 25-question assessment |
+
+It has a **Present** mode with presenter notes and a timed 40-minute guided lesson, an **Explore** mode with tasks
+to try, a large-text smartboard view and a progress tracker (stored in `localStorage`). It is drawn with **SVG** and
+loads no outside files.
+
 ## Tech Stack
 
 - **HTML5 / CSS3 / Vanilla JavaScript** — no build tools, no frameworks
 - **Three.js** (v0.164.1 via CDN) — 3D rendering with WebGL (electricity experiments)
 - **Canvas 2D** — dependency-free rendering for the Types of Forces and Pressure, Winds & Storms modules
+- **SVG** — the Light: Mirrors and Lenses module
 - **OrbitControls** — click-drag to rotate, scroll to zoom, pinch on mobile
 - **Google Fonts** — Fredoka One (headings) + Nunito (body)
 - **GitHub Pages** — static hosting, always live
@@ -85,9 +104,14 @@ physics-simulations/
 │   │   ├── gravity.html          # Drop race, two-mass attraction, orbits (3 tabs)
 │   │   ├── magnetic.html         # Magnet playground + two magnets (2 tabs)
 │   │   └── electrostatic.html    # Charge-the-balloon sandbox
-│   └── pressure/                 # Pressure, Winds & Storms module (2D Canvas, light theme)
-│       ├── index.html            # Module hub + badges
-│       └── *.html                # Six simulations (area, liquid, air, wind, storms, cyclone)
+│   ├── pressure/                 # Pressure, Winds & Storms module (2D Canvas, light theme)
+│   │   ├── index.html            # Module hub + badges
+│   │   └── *.html                # Six simulations (area, liquid, air, wind, storms, cyclone)
+│   └── light/                    # Light: Mirrors and Lenses module (SVG, one page, several files)
+│       ├── index.html            # The page: 16 sections, Present/Explore modes
+│       ├── style.css, script.js  # Styles and page logic
+│       ├── js/                   # optics.js (physics), simulations.js, content.js (all the words)
+│       └── tests/                # Physics checks (tests.html) + optional node tests
 ├── CLAUDE.md                     # AI agent context file
 └── README.md                     # This file
 ```
