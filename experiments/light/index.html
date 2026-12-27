@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-size="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light: Mirrors and Lenses · Grade 8 Science simulation</title>
+  <meta name="description" content="Interactive classroom simulation for Grade 8 Science, Chapter 10: Light – Mirrors and Lenses. Reflection, plane and spherical mirrors, lenses, experiments and quizzes.">
+  <meta name="theme-color" content="#10243f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310243f'/%3E%3Cpath d='M10 20 L32 44 L54 20' fill='none' stroke='%23ffca28' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 48 H52' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-teacher">
+  <a class="skip-link" href="#main">Skip to the lesson</a>
+
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Topics">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44"><rect width="64" height="64" rx="14" fill="#ffca28"/><path d="M10 20 L32 44 L54 20" fill="none" stroke="#10243f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 48 H52" stroke="#10243f" stroke-width="6" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">Light: Mirrors and Lenses</div>
+          <div class="brand-sub">Grade 8 Science · Chapter 10</div>
+        </div>
+        <button type="button" class="nav-close" id="navClose" aria-label="Close the list of topics">✕</button>
+      </div>
+
+      <div class="progress" aria-label="Progress tracker">
+        <div class="progress-label">Progress tracker</div>
+        <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div>
+        <div class="progress-text" id="progressText">0% complete</div>
+      </div>
+
+      <nav aria-label="Topics of the lesson">
+        <ul class="nav" id="nav"></ul>
+      </nav>
+
+      <button type="button" class="btn btn-ghost" id="resetProgress">↺ Reset my progress</button>
+      <p class="sidebar-foot">Based on NCERT “Curiosity”, Grade 8, Chapter 10. Enrichment from NCERT Class 10 is labelled.</p>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button type="button" class="btn btn-icon" id="menuBtn" aria-label="Open the list of topics">☰ <span class="menu-word">Topics</span></button>
+        <div class="topbar-title" id="topTitle"></div>
+        <div class="topbar-tools">
+          <div class="seg seg-mode" role="group" aria-label="Choose a mode">
+            <button type="button" class="seg-btn" id="modeTeacher" aria-pressed="true">Teacher demonstration</button>
+            <button type="button" class="seg-btn" id="modeStudent" aria-pressed="false">Student exploration</button>
+          </div>
+          <button type="button" class="btn btn-tool" id="textSize">Text size: normal</button>
+          <button type="button" class="btn btn-tool btn-full" id="fullBtn" aria-pressed="false">⛶ Smartboard full screen</button>
+        </div>
+      </header>
+
+      <div class="lesson-bar" id="lessonBar" hidden role="region" aria-label="40-minute guided lesson">
+        <div class="lesson-info">
+          <span class="lesson-stop" id="lessonStop"></span>
+          <span class="lesson-title" id="lessonTitle"></span>
+          <span class="lesson-what" id="lessonWhat"></span>
+        </div>
+        <div class="lesson-time">
+          <span class="lesson-clock" id="lessonClock" aria-label="Time on this stop">00:00</span>
+          <span class="lesson-total" id="lessonTotal"></span>
+        </div>
+        <div class="lesson-btns">
+          <button type="button" class="btn btn-lesson" id="lessonHere" hidden>Go to this stop</button>
+          <button type="button" class="btn btn-lesson" id="lessonPrev">◀ Back</button>
+          <button type="button" class="btn btn-lesson" id="lessonPause">❚❚ Pause timer</button>
+          <button type="button" class="btn btn-lesson btn-lesson-next" id="lessonNext">Next stop ▶</button>
+          <button type="button" class="btn btn-lesson" id="lessonEnd" aria-label="End the guided lesson">✕ End</button>
+        </div>
+      </div>
+
+      <main id="main" class="main" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">This simulation needs JavaScript. Please turn JavaScript on in your browser settings and reload the page.</div>
+  </noscript>
+
+  <script src="js/optics.js"></script>
+  <script src="js/simulations.js"></script>
+  <script src="js/content.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
