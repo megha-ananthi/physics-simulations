@@ -68,7 +68,11 @@ physics-simulations/
 │       ├── style.css               # All styles of the module
 │       ├── script.js               # Navigation, modes, progress, guided lesson, quiz, experiments
 │       ├── js/optics.js            # Physics engine: reflection, mirror and lens formulas, Snell's law
+│       ├── activities.css          # Styles of js/activities.js
 │       ├── js/simulations.js       # The SVG simulations and widgets
+│       ├── js/eyeview.js           # Ray-traced "what your eye sees" pictures (Canvas 2D)
+│       ├── js/activities.js        # Extra activities (two mirrors, water drop, tumbler, ...)
+│       ├── js/stage.js             # The full-screen stage: tabs, picture, large reading, dock, drawers, keys
 │       ├── js/content.js           # All the words: sections, presenter notes, experiments, question bank
 │       └── tests/                  # tests.html (physics checks in the browser) + optional node tests
 ├── CLAUDE.md                       # This file — AI agent context
@@ -356,27 +360,44 @@ Predict → Observe → Explain bars, a 3-question challenge per page (4 on stor
 ## "Light: Mirrors and Lenses" Module (`experiments/light/`)
 
 One page with 16 sections (light, reflection, the laws of reflection, plane and spherical mirrors, lenses, real and
-virtual images, applications, five virtual experiments, an exit quiz and a full assessment). It was built as a
-stand-alone site and added as its own folder, so it differs from the other modules:
+virtual images, applications, five virtual experiments, an exit quiz and a full assessment). It differs from the other modules:
 
-- **Several plain files, no ES modules**: `index.html` loads `js/optics.js`, `js/simulations.js`, `js/content.js`
-  and `script.js` with ordinary `<script src>` tags, in that order. No CDN, no fonts, no images; it works offline.
-- **SVG, not Canvas or Three.js**. Ray diagrams use the thin (paraxial) model so the rays meet exactly at the image
-  given by the formula; the parallel-beam and refraction sims trace each ray exactly.
+- **Several plain files, no ES modules**: `index.html` loads `js/optics.js`, `js/simulations.js`, `js/eyeview.js`,
+  `js/activities.js`, `js/stage.js`, `js/content.js` and `script.js` with ordinary `<script src>` tags, in that order.
+  No CDN, no fonts, no images; it must keep working offline from `file://`.
+- **The stage (`js/stage.js`)**: every `sim` / `widget` block of a section is a *scene* that fills the screen below the
+  bars: scene tabs, picture (+ eye view), one large reading, a dock of large buttons, Next. A `predict` block directly
+  before a scene opens as a card over it. All other blocks are shown under the stage. Which controls sit in the dock is
+  set by `DOCK` in `stage.js`, `cfg.dock`, or `dock: [...]` on the block; everything else goes to the "More" drawer.
+  Do not add content that pushes the picture off the first screen.
+- **Simulations (`js/simulations.js`)**: `define(kind, cfg)` with hooks `defaults, normalize, draw, drag, controls,
+  steps, readout`, plus `big` (large reading), `eye` (spec for the eye view), `sweep` ("Move slowly"), `crop` (small
+  screens) and `mount` (an HTML/canvas picture instead of SVG, used by `js/activities.js`). SVG ray diagrams.
+  Presets and Reset glide; `api.set()` is instant. `view` holds the label, ray and handle scale and the visible area
+  (`x0…y1`), so use the helpers (`text`, `ray`, `c.handle`, `c.grab`) and never fixed pixel sizes.
+- **Ray diagrams** of curved mirrors use `Optics.mirrorDiagram`: rays turn on the drawn arc, go through the image, and
+  rays that would miss the mirror are replaced so that there are always two. Lens diagrams use the thin-lens model; the
+  parallel-beam and refraction sims trace each ray exactly.
+- **Eye view (`js/eyeview.js`)**: Canvas ray tracer. `EyeView.create(host).draw(spec)` or `EyeView.paint(canvas, spec)`
+  with `spec = { kind: 'mirror'|'lens'|'plate', f, d, object, frame }`; `f` is positive for concave mirrors and convex lenses.
 - **Navigation** is by URL hash (`index.html#/laws`). The sidebar has a "Back to Lab" link to `../../index.html`.
-- **Modes**: "Present" shows presenter notes (questions to ask, timings); "Explore" shows tasks to try. Internally
-  these are still `mode-teacher` / `mode-student` and `sec.teacher` in `content.js` — the names a visitor sees were
-  changed to follow the branding rule. A "Start the 40-minute lesson" button runs a timed bar through ten stops.
+- **Modes**: "Present" shows presenter notes (questions to ask, timings) in a drawer that is closed at first, so
+  answers are not projected; "Explore" shows tasks to try. Internally these are still `mode-teacher` / `mode-student`
+  and `sec.teacher` in `content.js`.
+- **40-minute lesson**: `plan` in `content.js` (`sec`, `scenes`, `min`); the total must stay 40. The clock is real time and
+  the lesson is saved, so it survives a reload. The large Next button walks through every scene of every stop.
+- **Quiz bank**: every question has `core: true/false`; the exit quiz uses only core questions. Options are shuffled,
+  unseen questions come first. `views: [{label, spec}]` draws eye-view pictures; `diagram` names a drawing in `Sims.diagram`.
 - **Branding rule applied**: no grade or class labels, no chapter, figure or activity numbers, no syllabus names in
-  any visible text. Parts that go further (pole, focus, ray diagrams, formulas, refraction) carry an "Enrichment"
-  badge. Keep new text in `js/content.js` to the same rule.
-- **Progress** is kept in `localStorage` key `light-mirrors-lenses-v1`.
+  any visible text. Parts that go further (pole, focus, ray diagrams, formulas, refraction, real/virtual) carry an
+  "Enrichment" badge and are switched off at first in the core scenes. Keep new text in `js/content.js` to the same rule.
+- **Progress** is kept in `localStorage` key `light-mirrors-lenses-v1`; keep block ids when you edit content.
 - **Home card**: class `optics`, colour `--color-optics: #DB8F00` in `css/style.css`.
-- **Tests**: `node experiments/light/tests/optics-tests.js` (physics, no dependencies) and
-  `experiments/light/tests/ui-tests.node.js` (presses every control in jsdom; install jsdom *outside* the repo and
-  point `NODE_PATH` at it — the repo itself stays free of `package.json`). `tests/tests.html` runs the physics checks
-  in a browser and is linked from the module's first page. Run both after any change to the module.
-- Test hook: `window.LightApp` (`go`, `show`, `lesson`, `quiz`, `setMode`, ...).
+- **Tests**: `node experiments/light/tests/optics-tests.js` and `eyeview-tests.js` (physics, no dependencies),
+  `ui-tests.node.js` (presses every control in jsdom) and `browser-tests.node.js` (Playwright: every scene fits the screen
+  at four sizes, offline). Install jsdom *outside* the repo and point `NODE_PATH` at it — the repo itself stays free of
+  `package.json`. `tests/tests.html` runs the physics checks in a browser. Run all of them after any change to the module.
+- Test hook: `window.LightApp` (`go`, `show`, `live.stage`, `lesson`, `quiz`, `setMode`, ...).
 
 ## How to Add a New Experiment
 

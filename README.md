@@ -52,21 +52,27 @@ earn all six to become a Weather Wizard.
 
 ## Light: Mirrors and Lenses Module
 
-One page with 16 sections, opened from the **Light: Mirrors & Lenses** card. Every ray is calculated from the laws
-of reflection and refraction, not drawn by hand.
+One page with 16 sections, opened from the **Light: Mirrors & Lenses** card. Every topic opens on a simulation that
+fills the screen, with a few large buttons under it. Every ray is calculated from the laws of reflection and refraction,
+and the “What your eye sees” pictures are ray-traced, pixel by pixel, in the browser.
 
 | Part | What you do |
 |------|-------------|
 | **Light and reflection** | Line up three cards to see that light travels straight, compare smooth and rough surfaces, build the incident ray, normal and reflected ray step by step, and record readings for both laws of reflection |
-| **Mirrors** | Find the image in a plane mirror, write in mirror writing, solve the spoon puzzle, move an object in front of concave and convex mirrors, and send parallel beams to all three |
-| **Lenses** | Send beams through convex and concave lenses, find the bright spot, bend a ray into water, glass or diamond, and move an object in front of each lens |
+| **Mirrors** | Find the image in a plane mirror, write in mirror writing, solve the spoon puzzle, name a mirror from its side view, compare two mirrors with one toy, move an object in front of concave and convex mirrors, and send parallel beams to all three |
+| **Lenses** | Read through a drop of water, look at one cap through three glasses, see a pencil in a tumbler, send beams through convex and concave lenses, find the bright spot, bend a ray into water, glass or diamond, and move an object in front of each lens |
 | **Real and virtual images** | Catch a sharp picture on a screen, then sort images into real and virtual |
 | **Applications** | Torch reflector, side mirror field of view, periscope, and a set of tap-to-check cards |
-| **Experiments and quizzes** | Five virtual experiments with self-ticking goals, a 5-question exit quiz and a 25-question assessment |
+| **Experiments and quizzes** | Five virtual experiments with self-ticking goals, a 5-question exit quiz and a full assessment with new questions first on every retry |
 
-It has a **Present** mode with presenter notes and a timed 40-minute guided lesson, an **Explore** mode with tasks
-to try, a large-text smartboard view and a progress tracker (stored in `localStorage`). It is drawn with **SVG** and
-loads no outside files.
+It has a **Present** mode with presenter notes and a timed 40-minute guided lesson (it goes on after a reload), an
+**Explore** mode with tasks to try, a full-screen smartboard view and a progress tracker (stored in `localStorage`). It is
+drawn with **SVG** and **Canvas** and loads no outside files.
+
+**Keys and clicker:** `→` / `PageDown` next step, `←` / `PageUp` back, `Space` pause, `F` full screen, `L` labels,
+`N` notes, `R` reset, `Esc` close.
+
+**Without internet:** copy the folder `experiments/light` to the computer or a USB stick and double-click `index.html`.
 
 ## Tech Stack
 
@@ -110,7 +116,8 @@ physics-simulations/
 │   └── light/                    # Light: Mirrors and Lenses module (SVG, one page, several files)
 │       ├── index.html            # The page: 16 sections, Present/Explore modes
 │       ├── style.css, script.js  # Styles and page logic
-│       ├── js/                   # optics.js (physics), simulations.js, content.js (all the words)
+│       ├── activities.css        # Styles of the extra activities
+│       ├── js/                   # optics.js (physics), simulations.js, eyeview.js, activities.js, stage.js, content.js (all the words)
 │       └── tests/                # Physics checks (tests.html) + optional node tests
 ├── CLAUDE.md                     # AI agent context file
 └── README.md                     # This file
@@ -134,6 +141,22 @@ python3 -m http.server 8000
 ```
 
 > A local HTTP server is recommended because Three.js uses ES module imports which require CORS headers.
+
+## Publishing with GitHub Pages
+
+This site is already published. Every change that is merged into `main` appears at
+<https://megha-ananthi.github.io/physics-simulations/> after a minute or two.
+
+To publish a copy of the site, or only the light module, from a new repository:
+
+1. Sign in at <https://github.com>, press **+** (top right) → **New repository**. Give it a name, choose **Public**, press **Create repository**.
+2. On the new page choose **uploading an existing file**. Open the folder on your computer, select everything **inside** it (so that `index.html` is at the top level, not in a sub-folder) and drag it into the page. Press **Commit changes**.
+3. Open **Settings** → **Pages**. Under **Build and deployment** choose **Deploy from a branch**, then branch **main** and folder **/ (root)**. Press **Save**.
+4. Wait a minute and reload the page. It shows the public address: `https://YOUR-NAME.github.io/REPOSITORY-NAME/`. Anyone can open it; no sign-in is needed.
+5. To change something later, upload the changed files again (or edit them on GitHub) and commit. The site updates by itself.
+
+If the page shows “404”: check that `index.html` is at the top level, that the names match exactly (small and capital letters count), and wait a little longer.
+When the light module is published alone, its “Back to Lab” link (in `index.html`) has no page to go to: remove that line.
 
 ## Adding New Experiments
 

@@ -4,9 +4,9 @@
  * Everything the diagrams show is calculated here. Nothing is drawn "by eye".
  *
  *   Reflection      r = d − 2(d·n)n            (law of reflection, vector form)
- *   Mirror formula  1/v + 1/u = 1/f, m = −v/u  (NCERT Class 10, New Cartesian sign convention)
- *   Lens formula    1/v − 1/u = 1/f, m =  v/u  (NCERT Class 10)
- *   Refraction      n1 sin i = n2 sin r        (Snell's law, NCERT Class 10)
+ *   Mirror formula  1/v + 1/u = 1/f, m = −v/u  (New Cartesian sign convention)
+ *   Lens formula    1/v − 1/u = 1/f, m =  v/u
+ *   Refraction      n1 sin i = n2 sin r        (Snell's law)
  *
  * Sign convention (New Cartesian): the pole / optical centre is the origin,
  * light travels from left to right, distances to the right are positive,
@@ -91,7 +91,7 @@
     return [(-b - s) / L, (-b + s) / L];
   }
 
-  /* ---------- mirror and lens formulas (paraxial, NCERT Class 10) ---------- */
+  /* ---------- mirror and lens formulas (paraxial) ---------- */
 
   /**
    * Spherical mirror. u = object distance (negative: object in front),
@@ -159,7 +159,7 @@
   }
 
   /**
-   * The four standard rays for a spherical mirror (NCERT Class 10, section 9.2.2).
+   * The four standard rays for a spherical mirror .
    * Coordinates: pole at (0,0), object tip at (u, h), y upwards.
    * Rays turn at the vertical line through the pole (small-aperture model),
    * so every reflected ray passes exactly through the image point (v, m·h).
@@ -192,7 +192,7 @@
   }
 
   /**
-   * The three standard rays for a thin lens (NCERT Class 10, section 9.3.4).
+   * The three standard rays for a thin lens .
    * Optical centre at (0,0), object tip at (u, h), y upwards. Rays turn at the lens plane.
    *   1: parallel to the axis → through F2 (convex) / as if from F1 (concave)
    *   2: through the optical centre → straight on
@@ -209,6 +209,39 @@
     rays.push({ id: 3, valid: ok3, hit: { x: 0, y: y3 }, dir: { x: 1, y: 0 },
       aim: f < 0 ? { x: -f, y: 0 } : null, from: null, through: { x: -f, y: 0 } });
     return rays;
+  }
+
+  /**
+   * The rays to DRAW for a spherical mirror. Same four rays as mirrorRays, but every ray turns on the curved
+   * surface itself (half-height A) and then runs exactly through the image point, or away from it if the image
+   * is virtual. Rays that would miss the mirror are left out and replaced, so there are always at least two.
+   * wanted: ray numbers asked for. Returns { rays: [{ id, hit, dir, ahead }], replaced: [ids], image }.
+   * `ahead` is false when the object is nearer to the mirror than the point (F or C) that names the ray.
+   */
+  function mirrorDiagram(u, h, f, A, wanted) {
+    var m = { px: 0, py: 0, R: 2 * Math.abs(f), A: A, type: f < 0 ? 'concave' : 'convex' };
+    var res = mirrorImage(u, f), I = res.atInfinity ? null : { x: res.v, y: res.m * h }, T = { x: u, y: h };
+    function make(id) {
+      var aim = id === 2 ? f : (id === 3 ? 2 * f : null), d, ahead = true;
+      if (id === 1) { d = { x: 1, y: 0 }; }
+      else if (id === 4) { d = { x: -u, y: -h }; }
+      else {
+        d = { x: aim - u, y: -h };
+        if (Math.abs(d.x) < 1e-9) { return null; }
+        if (d.x < 0) { d = mul(d, -1); ahead = false; } // the point is behind the object: the ray comes from its direction
+      }
+      var hit = hitMirror(T, unit(d), m);
+      if (!hit) { return null; }
+      var P = hit.point, out = !I ? { x: u, y: -h } : (I.x < P.x ? sub(I, P) : sub(P, I));
+      out = unit(out);
+      if (id === 2 && Math.abs(out.y) > 0.07) { return null; } // too steep to be called "parallel to the axis"
+      return { id: id, hit: P, dir: out, ahead: ahead };
+    }
+    var rays = [], replaced = [], used = {};
+    wanted.forEach(function (id) { var r = make(id); used[id] = true; if (r) { rays.push(r); } else { replaced.push(id); } });
+    [4, 1, 3, 2].forEach(function (id) { if (rays.length < 2 && !used[id]) { var r = make(id); if (r) { r.substitute = true; rays.push(r); } } });
+    rays.sort(function (a, b) { return a.id - b.id; });
+    return { rays: rays, replaced: replaced, image: I };
   }
 
   /* ---------- refraction ---------- */
@@ -379,7 +412,7 @@
     reflect: reflect, angleBetween: angleBetween, angleToNormal: angleToNormal, reflectPoint: reflectPoint,
     intersectLines: intersectLines, rayHitsSegment: rayHitsSegment, rayCircle: rayCircle,
     mirrorImage: mirrorImage, lensImage: lensImage, describe: describe,
-    mirrorZone: mirrorZone, lensZone: lensZone, mirrorRays: mirrorRays, lensRays: lensRays,
+    mirrorZone: mirrorZone, lensZone: lensZone, mirrorRays: mirrorRays, lensRays: lensRays, mirrorDiagram: mirrorDiagram,
     snell: snell, refract: refract,
     hitMirror: hitMirror, mirrorSurfaceX: mirrorSurfaceX, traceLens: traceLens, thickLensFocus: thickLensFocus,
     blurDiameter: blurDiameter, mirrorFov: mirrorFov

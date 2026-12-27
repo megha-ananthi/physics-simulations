@@ -27,20 +27,20 @@ function load(hash, storage, asFile) {
   var url = 'file://' + path.join(SITE, 'index.html');
   if (!asFile) { // serve it as a normal web page: put the files inline so that browser storage works as on GitHub Pages
     html = html.replace(/<script src="([^"]+)"><\/script>/g, function (m, src) { return '<script>' + fs.readFileSync(path.join(SITE, src), 'utf8') + '</' + 'script>'; })
-      .replace(/<link rel="stylesheet" href="([^"]+)">/, function (m, href) { return '<style>' + fs.readFileSync(path.join(SITE, href), 'utf8') + '</style>'; });
+      .replace(/<link rel="stylesheet" href="([^"]+)">/g, function (m, href) { return '<style>' + fs.readFileSync(path.join(SITE, href), 'utf8') + '</style>'; });
     url = 'https://example.github.io/light/';
   }
   var dom = new JSDOM(html, { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: url + (hash || ''), virtualConsole: vc,
-    beforeParse: function (w) { if (storage) { try { w.localStorage.setItem('light-mirrors-lenses-v1', storage); } catch (e) { /* ignore */ } } w.confirm = function () { return true; }; } });
+    beforeParse: function (w) { if (storage) { try { w.localStorage.setItem('light-mirrors-lenses-v1', storage); } catch (e) { /* ignore */ } } w.confirm = function () { return true; }; w.matchMedia = undefined; /* no animation here: presets and Reset act at once (browser-tests.node.js checks the real glide) */ } });
   return new Promise(function (res) { dom.window.addEventListener('load', function () { setTimeout(function () { res({ w: dom.window, errors: errors, dom: dom }); }, 60); }); });
 }
 
-function svgClean(svg) { var s = svg.outerHTML; return !/NaN|undefined|Infinity/.test(s); }
+function svgClean(svg) { if (!svg) { return true; } var s = svg.outerHTML; return !/NaN|undefined|Infinity/.test(s); }
 function textClean(elm) { return !/NaN|undefined|\bnull\b|Infinity/.test(elm.textContent); }
 function fire(w, elm, type, init) { var E = /^pointer/.test(type) ? w.PointerEvent : (/^mouse|click/.test(type) ? w.MouseEvent : w.Event); init = init || {}; init.bubbles = true; init.cancelable = true; elm.dispatchEvent(new E(type, init)); }
 function click(w, elm) { fire(w, elm, 'click'); }
 function setRange(w, inp, v) { inp.value = String(v); fire(w, inp, 'input'); }
-function stubRect(sim) { sim.svg.getBoundingClientRect = function () { return { left: 0, top: 0, width: sim.W, height: sim.H, right: sim.W, bottom: sim.H }; }; }
+function stubRect(sim) { if (!sim.svg) { return; } sim.svg.getBoundingClientRect = function () { return { left: 0, top: 0, width: sim.W, height: sim.H, right: sim.W, bottom: sim.H }; }; }
 function dragHandle(w, sim, key, from, to) {
   var h = sim.svg.querySelector('[data-drag="' + key + '"]');
   if (!h) { return false; }
@@ -59,6 +59,7 @@ function exercise(w, sim, label) {
   var root = sim.root, initial = JSON.stringify(sim.state);
   ok(svgClean(sim.svg), 'first drawing has no broken numbers');
   if (sim.state.step) { ok(!root.querySelector('.sim-step').hidden, 'this simulation opens in step-by-step view'); sim.set({ step: 0 }); }
+  if (!sim.svg) { ok(sim.pic.children.length > 0, 'the picture is built'); }
   // toolbar
   var play = root.querySelector('[data-act="play"]');
   if (play && !play.hidden) {
@@ -68,7 +69,7 @@ function exercise(w, sim, label) {
     click(w, play); ok(root.getAttribute('data-playing') === '1' && /Pause/.test(play.textContent), 'Play starts it again');
   }
   var lab = root.querySelector('[data-act="labels"]');
-  if (lab) {
+  if (lab && sim.svg) {
     var n1 = sim.svg.querySelectorAll('.lbl').length;
     click(w, lab); var n0 = sim.svg.querySelectorAll('.lbl').length;
     ok(n1 > 0 && n0 === 0 && /Show labels/.test(lab.textContent), 'Hide labels removes every label (' + n1 + ' → ' + n0 + ')');
@@ -97,10 +98,10 @@ function exercise(w, sim, label) {
     sim.reset();
   }
   // sliders
-  Array.prototype.forEach.call(root.querySelectorAll('.sim-controls input[type="range"]'), function (inp) {
+  Array.prototype.forEach.call(root.querySelectorAll('.ctrl input[type="range"]'), function (inp) {
     var key = inp.getAttribute('data-key'), mn = parseFloat(inp.min), mx = parseFloat(inp.max);
     [mn, mx, (mn + mx) / 2, mn + (mx - mn) * 0.27].forEach(function (v) {
-      var step = parseFloat(inp.step) || 1; v = Math.round(v / step) * step;
+      var step = parseFloat(inp.step) || 1; v = Math.round(v / step) * step; if (inp.closest('.ctrl').hidden) { return; }
       setRange(w, inp, v);
       ok(svgClean(sim.svg) && textClean(root.querySelector('.sim-readout')), 'slider “' + key + '” = ' + v + ' draws cleanly');
     });
@@ -108,27 +109,28 @@ function exercise(w, sim, label) {
     ok(typeof sim.state[key] === 'number' && isFinite(sim.state[key]), 'slider “' + key + '” changes the state');
   });
   // choices
-  Array.prototype.forEach.call(root.querySelectorAll('.sim-controls .seg-btn'), function (b) {
+  Array.prototype.forEach.call(root.querySelectorAll('.ctrl .seg-btn'), function (b) {
     click(w, b);
     var key = b.getAttribute('data-key');
     ok(String(sim.state[key]) === b.getAttribute('data-val') && b.getAttribute('aria-pressed') === 'true', 'choice “' + key + ' = ' + b.getAttribute('data-val') + '” is selected');
     ok(svgClean(sim.svg) && textClean(root.querySelector('.sim-readout')), 'choice “' + b.getAttribute('data-val') + '” draws cleanly');
   });
   // tick boxes
-  Array.prototype.forEach.call(root.querySelectorAll('.sim-controls input[type="checkbox"]'), function (cb) {
+  Array.prototype.forEach.call(root.querySelectorAll('.ctrl input[type="checkbox"]'), function (cb) {
     var key = cb.getAttribute('data-key'), before = !!sim.state[key];
     cb.checked = !before; fire(w, cb, 'change');
     ok(!!sim.state[key] === !before && svgClean(sim.svg), 'tick box “' + key + '” switches on and off');
     cb.checked = before; fire(w, cb, 'change');
   });
   // preset buttons and action buttons
-  Array.prototype.forEach.call(root.querySelectorAll('.sim-controls [data-preset], .sim-controls [data-act]'), function (b) {
+  Array.prototype.forEach.call(root.querySelectorAll('.ctrl [data-preset], .ctrl [data-act]'), function (b) {
     if (b.closest('.ctrl').hidden) { return; }
     click(w, b);
     ok(svgClean(sim.svg) && textClean(root.querySelector('.sim-readout')), 'button “' + b.textContent + '” works');
   });
   // handles
   sim.reset();
+  if (!sim.svg) { sim.reset(); if (sim.kind === 'sidename') { ok(sim.state.low === 0 && sim.state.pick === '' && sim.state.score[1] === 0, 'Reset starts again with a new hidden mirror'); return; } var plain = function (j) { var o = JSON.parse(j); delete o.order; return JSON.stringify(o); }; /* the glasses are mixed again on Reset */ ok(plain(JSON.stringify(sim.state)) === plain(initial), 'Reset restores the starting set-up'); return; }
   var keys = Array.prototype.map.call(sim.svg.querySelectorAll('[data-drag]'), function (h) { return h.getAttribute('data-drag'); });
   keys.forEach(function (key) {
     sim.reset();
@@ -148,7 +150,13 @@ function exercise(w, sim, label) {
   ok(JSON.stringify(sim.state) === initial, 'Reset experiment restores the starting set-up');
 }
 
-function readout(sim) { return sim.root.querySelector('.sim-readout').textContent; }
+/* Opens the scene with this block id and returns its simulation. */
+function scene(App, sec, id) {
+  App.show(sec); var st = App.live.stage, i = st.scenes.map(function (s) { return s.block.id; }).indexOf(id);
+  if (i < 0) { throw new Error('no scene ' + id + ' in ' + sec); }
+  st.scene(i); return st.sim();
+}
+function readout(sim) { return sim.root.querySelector('.sim-readout').textContent + (sim.root.querySelector('.st-side') ? sim.root.querySelector('.st-side').textContent : ''); }
 
 async function main() {
   var L = await load('');
@@ -168,7 +176,8 @@ async function main() {
     var sec = C.sections[si];
     App.show(sec.id);
     group = 'Section: ' + sec.title;
-    ok(d.querySelector('#main h1').textContent === (sec.id === 'home' ? sec.title : sec.title), 'heading is shown');
+    if (sec.id !== 'home') { ok(d.querySelector('#main h1').textContent === sec.title, 'heading is shown'); }
+    var stg = App.live.stage; if (stg) { stg.scenes.forEach(function (x, q) { stg.scene(q); }); ok(d.querySelectorAll('.st-tab').length === stg.scenes.length && stg.scenes.every(function (x) { return !!x.block.tab; }), 'every scene has a short tab name'); }
     if (sec.objectives.length) { ok(d.querySelectorAll('#main .objectives li').length === sec.objectives.length, 'learning objectives are listed'); }
     var tp = d.querySelector('#main .teacher-panel');
     ok(!!tp && tp.querySelectorAll('.ask-group').length === 3, 'teacher guide has questions for before, during and after');
@@ -180,8 +189,8 @@ async function main() {
     for (var k = 0; k < sims.length; k++) { exercise(w, sims[k], sec.title + ' › ' + sims[k].root.querySelector('.sim-title').textContent); }
     // predictions
     group = 'Section: ' + sec.title;
-    Array.prototype.forEach.call(d.querySelectorAll('#main .block-predict .predict'), function (p, pi) {
-      var spec = sec.blocks.filter(function (b) { return b.t === 'predict'; })[pi], opts = p.querySelectorAll('.option');
+    Array.prototype.forEach.call(d.querySelectorAll('#main .st-ask .predict, #main .block-predict .predict'), function (p, pi) {
+      var spec = sec.blocks.filter(function (b) { return b.t === 'predict' && b.q === p.querySelector('.predict-q').innerHTML || b.t === 'predict' && p.querySelector('.predict-q').textContent === b.q; })[0], opts = p.querySelectorAll('.option');
       var wrongIdx = spec.answer === 0 ? 1 : 0;
       click(w, opts[wrongIdx]);
       ok(opts[wrongIdx].classList.contains('wrong') && opts[spec.answer].classList.contains('right') && /Not this time/.test(p.querySelector('.feedback').textContent), 'prediction ' + (pi + 1) + ': a wrong choice gets instant feedback and shows the right answer');
@@ -202,8 +211,7 @@ async function main() {
 
   /* ---------- physics shown on screen agrees with the engine ---------- */
   group = 'Reflection lab';
-  App.show('laws');
-  var refl = App.live.sims[0];
+  var refl = scene(App, 'laws', 's-laws');
   [0, 10, 25, 40, 55, 70, 85].forEach(function (a) {
     [-20, 0, 15].forEach(function (t) {
       refl.set({ i: a, tilt: t });
@@ -217,33 +225,30 @@ async function main() {
   refl.reset();
   var recBtn = refl.root.querySelector('[data-act="record"]');
   [20, 35, 50, 0].forEach(function (a) { refl.set({ i: a }); click(w, recBtn); });
-  var rows = refl.root.querySelectorAll('.sim-readout table.data tbody tr');
+  var rows = refl.root.querySelectorAll('.st-side table.data tbody tr');
   ok(rows.length === 4 && /20°/.test(rows[0].textContent) && /0°/.test(rows[3].textContent), 'Record adds one row per reading to the observation table');
   ok(Array.prototype.every.call(rows, function (r) { var c = r.querySelectorAll('td'); return c[1].textContent === c[2].textContent; }), 'in every row ∠i = ∠r');
   click(w, refl.root.querySelector('[data-act="clear"]')); ok(refl.state.records.length === 0, 'Clear table empties it');
   stubRect(refl);
   refl.dragTo('src', { x: 500 - 300 * Math.sin(Math.PI / 6), y: 410 - 300 * Math.cos(Math.PI / 6) }); ok(refl.state.i === 30, 'dragging the torch to 30° left of the normal sets ∠i = 30°');
   refl.dragTo('src', { x: 500 + 300 * Math.sin(Math.PI / 4), y: 410 - 300 * Math.cos(Math.PI / 4) }); ok(refl.state.i === -45, 'dragging it to the right side works too (45°)');
-  var law2 = App.live.sims[1];
+  var law2 = scene(App, 'laws', 's-law2');
   law2.set({ bend: 0 }); ok(/seen on the paper/.test(readout(law2)), 'second law: flat paper shows the reflected beam');
   law2.set({ bend: 40 }); ok(/no longer on the bent paper/.test(readout(law2)), 'second law: bent paper loses the beam');
 
   group = 'Straight-line and surface';
-  App.show('light');
-  var st = App.live.sims[0];
+  var st = scene(App, 'light', 's-straight');
   click(w, st.root.querySelector('[data-act="line"]')); ok(/reaches the eye/.test(readout(st)), 'holes in line → light reaches the eye');
   st.set({ cy: 320 }); ok(/stopped at card/.test(readout(st)), 'move only the candle → light is blocked');
   click(w, st.root.querySelector('[data-act="line"]')); ok(/reaches the eye/.test(readout(st)), 'line up again for the new candle position → light passes');
   click(w, st.root.querySelector('[data-act="mix"]')); ok(/stopped at card 2/.test(readout(st)), 'moving the middle card blocks the light at card 2');
-  App.show('reflection');
-  var sf = App.live.sims[0];
+  var sf = scene(App, 'reflection', 's-surface');
   sf.set({ rough: 0 }); ok(sf.cfg.spread(sf.cfg.trace(sf.state)) < 1e-6 && /stay parallel/.test(readout(sf)), 'smooth surface: reflected rays stay parallel');
   sf.set({ rough: 10 }); ok(sf.cfg.spread(sf.cfg.trace(sf.state)) > 25 && /scatter/.test(readout(sf)), 'rough surface: reflected rays scatter');
   ok(sf.cfg.trace(sf.state).every(function (r) { return Math.abs(r.i - r.r) < 1e-6; }), 'on the rough surface every ray still has ∠i = ∠r at its own spot');
 
   group = 'Plane mirror';
-  App.show('planeimage');
-  var pl = App.live.sims[0];
+  var pl = scene(App, 'planeimage', 's-plane');
   [[360, 250], [200, 150], [480, 400], [120, 300]].forEach(function (p) {
     pl.set({ ox: p[0], oy: p[1] });
     var q = pl.cfg.geom(pl.state);
@@ -257,7 +262,7 @@ async function main() {
 
   group = 'Curved mirror';
   App.show('curved');
-  var cm = App.live.sims[0];
+  var cm = scene(App, 'curved', 's-curved'); cm.set({ points: true, rays: true });
   function presetClick(sim, name) { var b = Array.prototype.filter.call(sim.root.querySelectorAll('[data-preset]'), function (x) { return x.textContent === name && !x.closest('.ctrl').hidden; })[0]; click(w, b); }
   cm.set({ type: 'concave', f: 15 });
   var expectM = { 'Beyond C': /real, inverted.*diminished/, 'At C': /real, inverted.*same size/, 'Between C and F': /real, inverted.*enlarged/, 'At F': /no image nearby/, 'Between F and P': /virtual, erect.*enlarged/ };
@@ -279,7 +284,7 @@ async function main() {
 
   group = 'Lens';
   App.show('lensimage');
-  var ls = App.live.sims[0];
+  var ls = scene(App, 'lensimage', 's-lens'); ls.set({ points: true, rays: true });
   ls.set({ type: 'convex', f: 15 });
   var expectL = { 'Beyond 2F₁': /real, inverted.*diminished/, 'At 2F₁': /real, inverted.*same size/, 'Between F₁ and 2F₁': /real, inverted.*enlarged/, 'At F₁': /no image nearby/, 'Between F₁ and O': /virtual, erect.*enlarged/ };
   Object.keys(expectL).forEach(function (name) { presetClick(ls, name); ok(expectL[name].test(readout(ls)), 'convex lens, object ' + name + ' → ' + expectL[name].source.replace(/\.\*/g, ' … ')); });
@@ -296,34 +301,54 @@ async function main() {
   ls.set({ type: 'convex', f: 15, d: 20, formula: true }); ok(/v = uf\/\(u \+ f\) = 60 cm/.test(readout(ls)) && /m = v\/u = -3/.test(readout(ls)), 'formula line shows v = 60 cm and m = −3 for u = −20 cm, f = 15 cm');
   ls.reset();
 
+  group = 'Touch';
+  App.show('curved'); cm = scene(App, 'curved', 's-curved'); stubRect(cm); cm.render();
+  var hp = handlePos(cm, 'obj'), hc = cm.svg.querySelector('[data-drag="obj"] circle, [data-drag="obj"] rect');
+  fire(w, hc, 'pointerdown', { clientX: hp.x, clientY: hp.y, pointerId: 1 }); fire(w, cm.svg, 'pointermove', { clientX: hp.x - 60, clientY: hp.y, pointerId: 1 });
+  var d1 = cm.state.d; fire(w, cm.svg.querySelector('[data-drag="mir"] rect, [data-drag="mir"] circle'), 'pointerdown', { clientX: 720, clientY: 300, pointerId: 2 }); fire(w, cm.svg, 'pointermove', { clientX: 300, clientY: 300, pointerId: 2 }); fire(w, cm.svg, 'pointerup', { clientX: 300, clientY: 300, pointerId: 2 });
+  ok(cm.state.d === d1, 'a second finger does not disturb the drag');
+  fire(w, cm.svg, 'pointermove', { clientX: hp.x - 90, clientY: hp.y, pointerId: 1 }); ok(cm.state.d > d1, 'the first finger still drags'); fire(w, cm.svg, 'pointerup', { pointerId: 1 });
+
+  group = 'Ray diagrams as drawn';
+  ['concave', 'convex'].forEach(function (type) { [10, 15, 20, 25].forEach(function (f) {
+    var few = 0, off = 0, miss = 0;
+    for (var dd = 3; dd <= 100; dd += 0.5) {
+      cm.set({ type: type, f: f, d: dd, h: 8, px: 720, rays: true, r1: true, r2: false, r3: true, r4: false, step: 0 });
+      var s0 = cm.state, R = 2 * s0.f, ln = Array.prototype.map.call(cm.svg.querySelectorAll('.ray:not(.ray-virtual)'), function (gg) { var l = gg.querySelector('line'); return ['x1', 'y1', 'x2', 'y2'].map(function (a) { return +l.getAttribute(a); }); });
+      var inc = ln.filter(function (l) { return Math.abs(l[0] - (720 - s0.d * 6)) < 0.6 && Math.abs(l[1] - (280 - s0.h * 6)) < 0.6; });
+      if (inc.length < 2) { few += 1; }
+      inc.forEach(function (l) { var y = (280 - l[3]) / 6, sag = R - Math.sqrt(R * R - y * y); if (Math.abs(l[2] - (720 + (type === 'concave' ? -sag : sag) * 6)) > 2) { off += 1; } });
+      var res = O.mirrorImage(-s0.d, type === 'concave' ? -s0.f : s0.f);
+      if (!res.atInfinity && Math.abs(res.v) < 300) { ln.filter(function (l) { return inc.indexOf(l) < 0; }).forEach(function (o) { var Ix = 720 + res.v * 6, Iy = 280 - res.m * s0.h * 6, dx = o[2] - o[0], dy = o[3] - o[1], D = Math.hypot(dx, dy); if (D > 5 && Math.abs((Ix - o[0]) * dy - (Iy - o[1]) * dx) / D > 2 + Math.hypot(Ix - o[0], Iy - o[1]) / 200) { miss += 1; } }); }
+    }
+    ok(few === 0 && off === 0 && miss === 0, type + ' f=' + f + ': always two rays, turning on the mirror and meeting at the image', [few, off, miss].join(','));
+  }); });
+
   group = 'Parallel beams';
-  App.show('beams');
-  var bm = App.live.sims[0];
+  var bm = scene(App, 'beams', 's-beams');
   bm.set({ device: 'plane' }); ok(/stay parallel/.test(readout(bm)), 'plane mirror: beams stay parallel');
   bm.set({ device: 'concave' }); ok(/converges/.test(readout(bm)) && bm.cfg.geom(bm.state).trend === 1, 'concave mirror: beams converge');
   bm.set({ device: 'convex' }); ok(/diverges/.test(readout(bm)) && bm.cfg.geom(bm.state).trend === -1, 'convex mirror: beams diverge');
   ok(bm.cfg.geom(bm.state).rays.every(function (r) { return r.missed || Math.abs(r.i - r.r) < 1e-6; }), 'every beam on the curved mirror has ∠i = ∠r');
-  var sun = App.live.sims[1];
+  var sun = scene(App, 'beams', 's-sun');
   sun.set({ device: 'concave', R: 50, width: 10, paper: true });
   var best = null; for (var sx = 5; sx <= 60; sx += 0.5) { sun.set({ sx: sx }); var sp = sun.cfg.geom(sun.state).spotCm; if (sp != null && (best === null || sp < best.sp)) { best = { sp: sp, sx: sx }; } }
   ok(best && Math.abs(best.sx - 25) <= 1.5 && best.sp < 1, 'the smallest bright spot is at about R/2 = 25 cm from the concave mirror', JSON.stringify(best));
   sun.set({ sx: best.sx }); ok(/tiny, very bright spot/.test(readout(sun)), 'at that distance the page reports a tiny bright spot');
   sun.set({ device: 'convex' }); var minC = 1e9; for (sx = 5; sx <= 100; sx += 5) { sun.set({ sx: sx }); var s2 = sun.cfg.geom(sun.state).spotCm; if (s2 != null && s2 < minC) { minC = s2; } }
   ok(minC > 15, 'a convex mirror never makes a small spot (smallest patch ' + minC.toFixed(1) + ' cm)');
-  App.show('lenses');
-  var lb = App.live.sims[0];
+  var lb = scene(App, 'lenses', 's-lensbeams');
   lb.set({ device: 'plate' }); ok(/stay parallel/.test(readout(lb)), 'glass plate: beams pass straight through');
   lb.set({ device: 'convex' }); ok(/converges/.test(readout(lb)), 'convex lens: beams converge');
   lb.set({ device: 'concave' }); ok(/diverges/.test(readout(lb)), 'concave lens: beams diverge');
-  var rf = App.live.sims[2];
+  var rf = scene(App, 'lenses', 's-refraction');
   rf.set({ i: 45, medium: 'water', dir: 'in' }); near(rf.cfg.geom(rf.state).ar, 32.12, 0.01, 'refraction: 45° into water gives 32.1°'); ok(/towards/.test(readout(rf)), '…and the page says it bends towards the normal');
   rf.set({ i: 0 }); ok(/does not bend/.test(readout(rf)), 'along the normal: no bending');
   rf.set({ i: 30, dir: 'out' }); ok(rf.cfg.geom(rf.state).ar > 30 && /away from/.test(readout(rf)), 'water into air: bends away from the normal');
   rf.set({ i: 60, dir: 'out' }); ok(rf.cfg.geom(rf.state).out === null && /No light|no light/.test(readout(rf)), 'water into air at 60°: all the light is reflected back');
 
   group = 'Screen test';
-  App.show('realvirtual');
-  var sc = App.live.sims[0];
+  var sc = scene(App, 'realvirtual', 's-screen');
   sc.set({ type: 'convex', d: 30, f: 15, sx: 30 }); ok(/sharp picture/i.test(readout(sc)) && /real image/.test(readout(sc)), 'candle at 2f, screen at 2f → sharp, real, same size');
   sc.set({ sx: 45 }); ok(/blurred/.test(readout(sc)) && /towards/.test(readout(sc)), 'screen too far → blurred, move it towards the lens');
   sc.set({ sx: 20 }); ok(/away from/.test(readout(sc)), 'screen too near → move it away');
@@ -332,8 +357,7 @@ async function main() {
   sc.set({ type: 'concave', d: 30 }); ok(/always virtual|virtual/.test(readout(sc)) && !sc.cfg.geom(sc.state).sharp, 'concave lens → never a picture on the screen');
 
   group = 'Applications';
-  App.show('apps');
-  var torch = App.live.sims[0], fov = App.live.sims[1], per = App.live.sims[2];
+  var torch = scene(App, 'apps', 's-torch'), fov = scene(App, 'apps', 's-fov'), per = scene(App, 'apps', 's-periscope');
   torch.set({ device: 'concave', R: 50, bx: 25 }); ok(torch.cfg.geom(torch.state).spread < 3 && /parallel/.test(readout(torch)), 'torch: bulb at F gives a parallel beam');
   torch.set({ bx: 12 }); ok(torch.cfg.geom(torch.state).spread > 10 && /closer than F/.test(readout(torch)), 'torch: bulb closer than F → beam spreads');
   torch.set({ bx: 45 }); ok(/farther than F/.test(readout(torch)), 'torch: bulb beyond F → rays cross and spread');
@@ -343,11 +367,11 @@ async function main() {
   per.set({ ang: 52 }); ok(!per.cfg.geom(per.state).reach, 'periscope: at 52° it misses');
   var cards = d.querySelectorAll('#main .app-card');
   Array.prototype.forEach.call(cards, function (cbt) { click(w, cbt); });
-  ok(cards.length === 12 && Array.prototype.every.call(cards, function (cbt) { return !cbt.querySelector('.app-ans').hidden; }) && App.store.done['a-cards'], 'all 12 application cards open and are counted');
+  ok(cards.length === C.sections.filter(function (x) { return x.id === 'apps'; })[0].blocks.filter(function (b) { return b.t === 'apps'; })[0].items.length && Array.prototype.every.call(cards, function (cbt) { return !cbt.querySelector('.app-ans').hidden; }) && App.store.done['a-cards'], 'all application cards open and are counted');
   click(w, cards[0]); ok(cards[0].querySelector('.app-ans').hidden, 'tapping a card again closes it');
 
   group = 'Widgets';
-  App.show('light');
+  scene(App, 'light', 'w-lum');
   var cardsL = d.querySelectorAll('#main .sorter .sort-card'), items = C.sections[1].blocks.filter(function (b) { return b.t === 'widget'; })[0].cfg.items;
   Array.prototype.forEach.call(cardsL, function (card, i) {
     var right = items[i].ans, wrongB = card.querySelector('[data-bucket="' + (right === 'L' ? 'N' : 'L') + '"]'), rightB = card.querySelector('[data-bucket="' + right + '"]');
@@ -356,7 +380,7 @@ async function main() {
   });
   ok(/Right on the first try: 6 of 8/.test(d.querySelector('#main .sorter').textContent) && App.store.done['w-lum'], 'sorting game gives a score (6 of 8 first-try) and is counted');
   click(w, d.querySelector('#main .sorter [data-act="reset"]')); ok(d.querySelectorAll('#main .sorter .sort-card.solved').length === 0, 'sorting game can be started again');
-  App.show('plane');
+  App.show('plane'); App.live.stage.scene(0); App.live.stage.scene(1);
   var lat = d.querySelector('#main .lateral'), inp = lat.querySelector('input'), texts = lat.querySelectorAll('.mtext');
   inp.value = 'pot'; fire(w, inp, 'input');
   ok(texts[0].textContent === 'POT' && texts[1].textContent === 'POT' && texts[1].classList.contains('flipped') && !texts[0].classList.contains('flipped'), 'mirror writing: the typed word appears, and the mirror side is flipped left-to-right');
@@ -383,11 +407,11 @@ async function main() {
   var s2 = ls5[1], rb2 = s2.root.querySelector('[data-act="record"]');
   [400, 320, 200].forEach(function (x) { s2.set({ ox: x }); click(w, rb2); }); ok(labDone(1) && s2.state.records.every(function (r) { return r.o === r.i; }), 'experiment 2: three distances complete it; object and image distances match');
   var s3 = ls5[2];
-  s3.set({ type: 'concave', f: 15, d: 8 }); s3.set({ d: 20 }); ok(!labDone(2), 'experiment 3 is not complete half-way'); s3.set({ d: 60 }); s3.set({ type: 'convex' }); ok(labDone(2), 'experiment 3: erect-enlarged, inverted-enlarged, inverted-diminished and convex complete it');
+  s3.touch(); s3.set({ type: 'concave', f: 15, d: 8 }); s3.set({ d: 20 }); ok(!labDone(2), 'experiment 3 is not complete half-way'); s3.set({ d: 60 }); s3.set({ type: 'convex' }); ok(!labDone(2), 'experiment 3 also needs the convex mirror close up'); s3.set({ d: 10 }); ok(labDone(2), 'experiment 3: three concave images and the convex mirror near and far complete it');
   var s4 = ls5[3];
-  s4.set({ device: 'concave', R: 50, width: 10, paper: true, sx: 25 }); s4.set({ device: 'convex' }); ok(labDone(3), 'experiment 4: finding the bright spot and trying the convex mirror complete it');
+  s4.touch(); s4.set({ device: 'concave', R: 50, width: 10, paper: true, sx: 25 }); s4.set({ sx: 5 }); s4.set({ device: 'convex' }); ok(labDone(3), 'experiment 4: finding the bright spot and trying the convex mirror complete it');
   var s5 = ls5[4];
-  s5.set({ type: 'convex', f: 15, d: 8 }); s5.set({ d: 40 }); s5.set({ type: 'concave' }); ok(labDone(4), 'experiment 5: magnifier, inverted image and concave lens complete it');
+  s5.touch(); s5.set({ type: 'convex', f: 15, d: 8 }); s5.set({ d: 20 }); s5.set({ d: 60 }); s5.set({ type: 'concave' }); s5.set({ d: 10 }); ok(labDone(4), 'experiment 5: magnifier, inverted image and concave lens complete it');
   ok(d.querySelectorAll('#main .lab .lab-state').length === 5 && Array.prototype.every.call(d.querySelectorAll('#main .lab .lab-state'), function (x) { return /Completed/.test(x.textContent); }), 'all five show “Completed”');
 
   /* ---------- quiz ---------- */
@@ -419,7 +443,7 @@ async function main() {
         ok(d.querySelectorAll('#main .match-item.locked').length === 2 * item.q.pairs.length, 'match: all pairs lock when matched');
       } else {
         var opts = d.querySelectorAll('#main .quiz-body .option'), ans = App.quiz.answer, pick = strategy === 'right' ? ans : (ans + 1) % opts.length;
-        if (item.type === 'identify') { ok(!!d.querySelector('#main .quiz-fig svg'), 'identify: a diagram is shown'); }
+        if (item.type === 'identify') { ok(!!d.querySelector('#main .quiz-fig svg, #main .quiz-views canvas'), 'identify: a diagram is shown'); }
         if (item.type === 'predict') { ok(!!d.querySelector('#main .quiz-fig .sim-static svg') && d.querySelector('#main .quiz-fig svg').outerHTML.indexOf('Image (') < 0, 'predict: the set-up is shown without the image'); }
         click(w, opts[pick]);
         var fb = d.querySelector('#main .quiz-body .feedback').textContent;
@@ -437,7 +461,7 @@ async function main() {
   click(w, d.querySelector('#main [data-act="home"]'));
   ok(/Best score on this device: 5 out of 5/.test(d.querySelector('#main').textContent), 'best score is remembered');
   var r2 = runQuiz('full', 'right');
-  ok(r2.s.paper.length === 25 && r2.s.total === 33 && r2.s.score === 33, 'full assessment: 25 questions, 33 marks, all right → 33');
+  ok(r2.s.paper.length >= 25 && r2.s.total >= 33 && r2.s.score === r2.s.total, 'full assessment: ' + r2.s.paper.length + ' questions, all right → full marks');
   ok(['mcq', 'identify', 'predict', 'match', 'apply'].every(function (t) { return r2.types.indexOf(t) >= 0; }), 'full assessment has all five kinds of question');
   ok(/100%/.test(d.querySelector('#main .result-pct').textContent) && d.querySelectorAll('#main .result ~ .table-wrap tbody tr').length === 5, 'final score, percentage and a score by type are shown');
   click(w, d.querySelector('#main [data-act="retry"]'));
@@ -445,7 +469,7 @@ async function main() {
   click(w, d.querySelector('#main [data-act="quit"]'));
   var r3 = runQuiz('full', 'wrong');
   ok(r3.s.score === 2, 'full assessment: everything wrong on the first try → only the 2 marks for the last pair of each matching set, which cannot be wrong', 'score ' + r3.s.score);
-  ok(d.querySelectorAll('#main .review li.no').length === 25 && /Correct answer/.test(d.querySelector('#main .review').textContent), 'review shows the correct answers for missed questions');
+  ok(d.querySelectorAll('#main .review li.no').length === r3.s.paper.length && /Correct answer/.test(d.querySelector('#main .review').textContent), 'review shows the correct answers for missed questions');
   ok(App.store.done['quiz-exit'] && App.store.done['quiz-full'], 'both quizzes are counted in the progress tracker');
 
   /* ---------- modes, text size, smartboard ---------- */
@@ -456,7 +480,8 @@ async function main() {
   ok(d.body.classList.contains('mode-student') && w.getComputedStyle(tpanel).display === 'none' && w.getComputedStyle(spanel).display !== 'none', 'Explore mode hides the presenter notes and shows the tasks');
   click(w, d.getElementById('modeTeacher'));
   ok(d.body.classList.contains('mode-teacher') && w.getComputedStyle(tpanel).display !== 'none' && w.getComputedStyle(spanel).display === 'none', 'Present mode shows the presenter notes');
-  var ph = tpanel.querySelector('.panel-head'); click(w, ph); ok(tpanel.querySelector('.panel-body').hidden, 'the teacher guide can be folded away'); click(w, ph);
+  ok(d.querySelector('.st-notes').hidden, 'the notes are closed at first, so that answers are not projected');
+  click(w, d.querySelector('[data-act="notes"]')); ok(!d.querySelector('.st-notes').hidden, 'the Notes button opens them'); click(w, d.querySelector('[data-act="notes"]'));
   var ts = d.getElementById('textSize'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '1' && /large/.test(ts.textContent), 'Text size → large'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '2', 'Text size → extra large'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '0', 'Text size → back to normal');
   var fb = d.getElementById('fullBtn'); click(w, fb); ok(d.body.classList.contains('board') && /Leave/.test(fb.textContent), 'Smartboard button switches the large layout on'); click(w, fb); ok(!d.body.classList.contains('board'), '…and off');
   click(w, d.getElementById('menuBtn')); ok(d.body.classList.contains('nav-open'), 'Topics button opens the list'); click(w, d.getElementById('navClose')); ok(!d.body.classList.contains('nav-open'), '…and the ✕ closes it');
@@ -467,29 +492,44 @@ async function main() {
   w.location.hash = '#/curved'; await wait(30);
   ok(/Concave and convex mirrors/.test(d.querySelector('#main h1').textContent) && d.querySelector('#nav .active').getAttribute('data-sec') === 'curved', 'a link to #/curved opens that topic and marks it in the sidebar');
   var pg = d.querySelectorAll('#main .pager a'); ok(pg.length === 2 && pg[0].getAttribute('href') === '#/spherical' && pg[1].getAttribute('href') === '#/beams', 'Previous and Next buttons point to the neighbouring topics');
-  w.location.hash = '#/nonsense'; await wait(30); ok(/Start here/.test(d.querySelector('#main h1').textContent), 'an unknown address falls back to the start page');
+  w.location.hash = '#/nonsense'; await wait(30); ok(/Start here/.test(d.getElementById('topTitle').textContent), 'an unknown address falls back to the start page');
 
   /* ---------- guided lesson ---------- */
   group = '40-minute lesson';
-  ok(C.plan.reduce(function (a, p) { return a + p.min; }, 0) === 40, 'the ten stops add up to 40 minutes');
+  ok(C.plan.reduce(function (a, p) { return a + p.min; }, 0) === 40, 'the stops add up to 40 minutes');
   click(w, d.getElementById('startLesson')); await wait(30);
   var bar = d.getElementById('lessonBar');
-  ok(!bar.hidden && /Stop 1 of 10/.test(bar.textContent), 'Start shows the lesson bar at stop 1');
+  ok(!bar.hidden && new RegExp('Stop 1 of ' + C.plan.length).test(bar.textContent), 'Start shows the lesson bar at stop 1');
   await wait(2200);
   ok(/00:0[12]/.test(d.getElementById('lessonClock').textContent), 'the timer runs (' + d.getElementById('lessonClock').textContent + ')');
   click(w, d.getElementById('lessonPause')); var t1 = d.getElementById('lessonClock').textContent; await wait(1300);
-  ok(d.getElementById('lessonClock').textContent === t1 && /Start timer/.test(d.getElementById('lessonPause').textContent), 'Pause stops the timer');
+  ok(d.getElementById('lessonClock').textContent === t1 && /▶/.test(d.getElementById('lessonPause').textContent), 'Pause stops the timer');
   click(w, d.getElementById('lessonPause'));
   for (var pi = 1; pi < C.plan.length; pi++) {
     click(w, d.getElementById('lessonNext')); await wait(25);
-    ok(new RegExp('Stop ' + (pi + 1) + ' of 10').test(bar.textContent) && d.querySelector('#nav .active').getAttribute('data-sec') === C.plan[pi].sec, 'Next goes to stop ' + (pi + 1) + ': ' + C.plan[pi].title);
+    ok(new RegExp('Stop ' + (pi + 1) + ' of ' + C.plan.length).test(bar.textContent) && d.querySelector('#nav .active').getAttribute('data-sec') === C.plan[pi].sec, 'Next goes to stop ' + (pi + 1) + ': ' + C.plan[pi].title);
   }
-  click(w, d.getElementById('lessonPrev')); await wait(25); ok(/Stop 9 of 10/.test(bar.textContent), 'Back goes to the previous stop');
+  click(w, d.getElementById('lessonPrev')); await wait(25); ok(new RegExp('Stop ' + (C.plan.length - 1) + ' of ').test(bar.textContent), 'Back goes to the previous stop');
   w.location.hash = '#/plane'; await wait(30); ok(!d.getElementById('lessonHere').hidden, 'leaving the stop shows a “Go to this stop” button');
-  click(w, d.getElementById('lessonHere')); await wait(30); ok(d.querySelector('#nav .active').getAttribute('data-sec') === C.plan[8].sec, '…which returns to it');
+  click(w, d.getElementById('lessonHere')); await wait(30); ok(d.querySelector('#nav .active').getAttribute('data-sec') === C.plan[C.plan.length - 2].sec, '…which returns to it');
   click(w, d.getElementById('lessonNext')); await wait(25); ok(/Finish/.test(d.getElementById('lessonNext').textContent), 'the last stop offers Finish');
   click(w, d.getElementById('lessonNext')); await wait(25); ok(bar.hidden, 'Finish closes the lesson bar');
   click(w, d.querySelector('#main .block-plan .btn-primary')); await wait(25); click(w, d.getElementById('lessonEnd')); ok(bar.hidden, 'the ✕ End button also closes it');
+
+  group = 'Lesson flow';
+  App.lesson.start(); await wait(25);
+  var guard = 0, trail = [];
+  while (App.lesson.active && guard < 200) { // one button, "Next", leads through every scene of every stop
+    guard += 1; var cur = App.live.stage; trail.push(App.lesson.i + (cur ? ':' + cur.scenes[cur.index()].block.id : ''));
+    if (cur) { cur.next(); } else { App.lesson.next(); }
+    await wait(8);
+  }
+  C.plan.forEach(function (p, k) { (p.scenes || []).forEach(function (id) { ok(trail.indexOf(k + ':' + id) >= 0, 'Next reaches scene ' + id + ' of stop ' + (k + 1)); }); });
+  ok(!App.lesson.active && guard < 200, 'the last Next finishes the lesson');
+  App.lesson.start(); await wait(20); App.lesson.goto(3); await wait(20); App.lesson.baseStep = 65; App.lesson.base = 700; App.lesson.keep();
+  var L4 = await load('', w.localStorage.getItem('light-mirrors-lenses-v1'));
+  ok(L4.w.LightApp.lesson.active && L4.w.LightApp.lesson.i === 3 && L4.w.LightApp.lesson.total >= 700 && L4.w.document.querySelector('#nav .active').getAttribute('data-sec') === C.plan[3].sec, 'after a reload the lesson goes on at the same stop with the right time');
+  App.lesson.stop();
 
   /* ---------- progress and saving ---------- */
   group = 'Progress';
@@ -504,7 +544,7 @@ async function main() {
   ok(Object.keys(App.store.done).length === 0 && /^[0-9]% complete/.test(d.getElementById('progressText').textContent), 'Reset my progress clears it');
   ok(L.errors.length === 0, 'no script errors during the whole run', L.errors.slice(0, 3).join(' | '));
   var L3 = await load('#/laws', null, true);
-  ok(L3.errors.length === 0 && /Laws of reflection/.test(L3.w.document.querySelector('#main h1').textContent) && L3.w.LightApp.live.sims.length === 2, 'opened straight from the folder (file://, no saved storage) the page still works', L3.errors.join(' | '));
+  ok(L3.errors.length === 0 && /Laws of reflection/.test(L3.w.document.querySelector('#main h1').textContent) && L3.w.LightApp.live.sims.length === 1, 'opened straight from the folder (file://, no saved storage) the page still works', L3.errors.join(' | '));
 
   var passed = results.filter(function (r) { return r.ok; }).length;
   console.log(passed + ' passed, ' + (results.length - passed) + ' failed, ' + results.length + ' checks');

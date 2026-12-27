@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#10243f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310243f'/%3E%3Cpath d='M10 20 L32 44 L54 20' fill='none' stroke='%23ffca28' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 48 H52' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="activities.css">
 </head>
 <body class="mode-teacher">
   <a class="skip-link" href="#main">Skip to the lesson</a>
@@ -51,11 +52,12 @@
             <button type="button" class="seg-btn" id="modeStudent" aria-pressed="false">Explore</button>
           </div>
           <button type="button" class="btn btn-tool" id="textSize">Text size: normal</button>
-          <button type="button" class="btn btn-tool btn-full" id="fullBtn" aria-pressed="false">⛶ Smartboard full screen</button>
+          <button type="button" class="btn btn-tool btn-full" id="fullBtn" aria-pressed="false">⛶ Full screen</button>
         </div>
       </header>
 
       <div class="lesson-bar" id="lessonBar" hidden role="region" aria-label="40-minute guided lesson">
+        <button type="button" class="btn btn-lesson" id="lessonMenu" aria-label="Open the list of topics">☰</button>
         <div class="lesson-info">
           <span class="lesson-stop" id="lessonStop"></span>
           <span class="lesson-title" id="lessonTitle"></span>
@@ -68,7 +70,7 @@
         <div class="lesson-btns">
           <button type="button" class="btn btn-lesson" id="lessonHere" hidden>Go to this stop</button>
           <button type="button" class="btn btn-lesson" id="lessonPrev">◀ Back</button>
-          <button type="button" class="btn btn-lesson" id="lessonPause">❚❚ Pause timer</button>
+          <button type="button" class="btn btn-lesson" id="lessonPause">❚❚ Timer</button>
           <button type="button" class="btn btn-lesson btn-lesson-next" id="lessonNext">Next stop ▶</button>
           <button type="button" class="btn btn-lesson" id="lessonEnd" aria-label="End the guided lesson">✕ End</button>
         </div>
@@ -84,6 +86,9 @@
 
   <script src="js/optics.js"></script>
   <script src="js/simulations.js"></script>
+  <script src="js/eyeview.js"></script>
+  <script src="js/activities.js"></script>
+  <script src="js/stage.js"></script>
   <script src="js/content.js"></script>
   <script src="script.js"></script>
 </body>

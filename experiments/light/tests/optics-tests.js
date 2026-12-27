@@ -237,6 +237,22 @@
     });
     near(O.mirrorFov(eye, { x: 720, y: 230, half: 45, R: 1e7 }).angle, pf.angle, 0.01, 'a very gently curved mirror behaves like a plane mirror');
 
+    /* 10. Ray diagrams of curved mirrors: at least two rays, all through the image point */
+    group = 'Ray diagram';
+    [-10, -15, -20, -25, 10, 15, 20, 25].forEach(function (f) {
+      var few = 0, miss = 0;
+      for (var dd = 3; dd <= 100; dd += 0.5) {
+        var D = O.mirrorDiagram(-dd, Math.min(8, Math.floor(1.1 * Math.abs(f)) / 2), f, 16, [1, 3]);
+        if (D.rays.length < 2) { few += 1; }
+        if (D.image && !D.image.atInfinity && isFinite(D.image.v)) {
+          var I = { x: D.image.v, y: D.image.m * Math.min(8, Math.floor(1.1 * Math.abs(f)) / 2) };
+          D.rays.forEach(function (r) { var w = { x: I.x - r.hit.x, y: I.y - r.hit.y }, L = O.len(w); if (L > 1e-6 && Math.abs(O.cross(O.unit(r.dir), w)) / L > 1e-6) { miss += 1; } });
+        }
+      }
+      ok(few === 0, 'f = ' + f + ' cm: at least two rays at every distance', String(few));
+      ok(miss === 0, 'f = ' + f + ' cm: every reflected ray points through the image', String(miss));
+    });
+
     var passed = results.filter(function (x) { return x.ok; }).length;
     return { results: results, passed: passed, failed: results.length - passed };
   }
