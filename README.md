@@ -52,28 +52,36 @@ earn all six to become a Weather Wizard.
 
 ## Light: Mirrors and Lenses Module
 
-One page with 16 sections, opened from the **Light: Mirrors & Lenses** card. Every ray is calculated from the laws
-of reflection and refraction, not drawn by hand.
+Opened from the **Light: Mirrors & Lenses** card. The module page is a hub of **twelve 3D experiments**, a bench for
+**mirror formula numericals** and the earlier flat **ray diagram explorer**. Each experiment has its own folder.
 
-| Part | What you do |
-|------|-------------|
-| **Light and reflection** | Line up three cards to see that light travels straight, compare smooth and rough surfaces, build the incident ray, normal and reflected ray step by step, and record readings for both laws of reflection |
-| **Mirrors** | Find the image in a plane mirror, write in mirror writing, solve the spoon puzzle, move an object in front of concave and convex mirrors, and send parallel beams to all three |
-| **Lenses** | Send beams through convex and concave lenses, find the bright spot, bend a ray into water, glass or diamond, and move an object in front of each lens |
-| **Real and virtual images** | Catch a sharp picture on a screen, then sort images into real and virtual |
-| **Applications** | Torch reflector, side mirror field of view, periscope, and a set of tap-to-check cards |
-| **Experiments and quizzes** | Five virtual experiments with self-ticking goals, a 5-question exit quiz and a 25-question assessment |
+| # | Experiment | What you do |
+|---|------------|-------------|
+| 1 | **Your Face in a Spoon** | Look into the inner and the outer side of a spoon, through the eyes of the child |
+| 2 | **Concave or Convex?** | Tell two mirrors apart from the side; ruler, marble, cut-away and "part of a sphere" helpers |
+| 3 | **Images in Mirrors** | A toy in front of a plane, a concave and a convex mirror; the image seen in the mirror, plus the ray diagram |
+| 4 | **The Laws of Reflection** | A torch-and-comb beam on a plane mirror; read both angles on a life-like protractor and record them |
+| 5 | **Bend the Paper** | Bend the paper and the reflected beam leaves it: the rays lie in one plane |
+| 6 | **Parallel Beams on Mirrors** | Parallel beams on plane, concave and convex mirrors, with the normal for each beam |
+| 7 | **Burning Paper with a Mirror** | A concave mirror gathers sunlight into a hot spot |
+| 8 | **A Water Drop Lens** | A water drop and a magnifying glass enlarge the letters under them |
+| 9 | **Looking Through Lenses** | A toy seen through a convex and a concave lens, plus the ray diagram |
+| 10 | **Parallel Beams through Lenses** | Beams through a glass plate, a convex lens and a concave lens |
+| 11 | **Burning Paper with a Lens** | A convex lens gathers sunlight into a hot spot |
+| 12 | **Catch the Image on a Screen** | A real image of a candle on a screen with a concave mirror or a convex lens |
+| | **Mirror Formula and Numericals** | Find f, v or u step by step with the sign convention shown on the bench; eight practice problems |
+| | **Ray Diagram Explorer** | The earlier one-page module: flat ray diagrams you can drag, tasks, an exit quiz and a full assessment |
 
-It has a **Present** mode with presenter notes and a timed 40-minute guided lesson, an **Explore** mode with tasks
-to try, a large-text smartboard view and a progress tracker (stored in `localStorage`). It is drawn with **SVG** and
-loads no outside files.
+The 3D pages are drawn with **Three.js**. What you see in a mirror or through a lens is the object re-drawn at
+the place where the thin-mirror and thin-lens formulas put its image, shown only inside the outline of the mirror.
+The explorer is drawn with **SVG** and loads no outside files.
 
 ## Tech Stack
 
 - **HTML5 / CSS3 / Vanilla JavaScript** — no build tools, no frameworks
 - **Three.js** (v0.164.1 via CDN) — 3D rendering with WebGL (electricity experiments)
 - **Canvas 2D** — dependency-free rendering for the Types of Forces and Pressure, Winds & Storms modules
-- **SVG** — the Light: Mirrors and Lenses module
+- **SVG** — the ray diagram explorer of the Light: Mirrors and Lenses module
 - **OrbitControls** — click-drag to rotate, scroll to zoom, pinch on mobile
 - **Google Fonts** — Fredoka One (headings) + Nunito (body)
 - **GitHub Pages** — static hosting, always live
@@ -107,11 +115,11 @@ physics-simulations/
 │   ├── pressure/                 # Pressure, Winds & Storms module (2D Canvas, light theme)
 │   │   ├── index.html            # Module hub + badges
 │   │   └── *.html                # Six simulations (area, liquid, air, wind, storms, cyclone)
-│   └── light/                    # Light: Mirrors and Lenses module (SVG, one page, several files)
-│       ├── index.html            # The page: 16 sections, Present/Explore modes
-│       ├── style.css, script.js  # Styles and page logic
-│       ├── js/                   # optics.js (physics), simulations.js, content.js (all the words)
-│       └── tests/                # Physics checks (tests.html) + optional node tests
+│   └── light/                    # Light: Mirrors and Lenses module
+│       ├── index.html            # Module hub (plain HTML)
+│       ├── shared/               # Code shared by the 3D experiments (lab, optics, props, imaging, rays...) + tests
+│       ├── spoon/ ... numericals/  # One folder per 3D experiment: index.html + main.js
+│       └── explorer/             # The earlier one-page SVG module (16 sections, tasks, quizzes) + its tests
 ├── CLAUDE.md                     # AI agent context file
 └── README.md                     # This file
 ```
