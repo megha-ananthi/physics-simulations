@@ -170,10 +170,7 @@ async function main() {
     group = 'Section: ' + sec.title;
     ok(d.querySelector('#main h1').textContent === (sec.id === 'home' ? sec.title : sec.title), 'heading is shown');
     if (sec.objectives.length) { ok(d.querySelectorAll('#main .objectives li').length === sec.objectives.length, 'learning objectives are listed'); }
-    var tp = d.querySelector('#main .teacher-panel');
-    ok(!!tp && tp.querySelectorAll('.ask-group').length === 3, 'teacher guide has questions for before, during and after');
-    var askBtn = tp.querySelector('.ask .btn'), askA = tp.querySelector('.ask .ask-a');
-    click(w, askBtn); ok(!askA.hidden, 'an “Expected answer” button shows the answer'); click(w, askBtn); ok(askA.hidden, '…and hides it again');
+    ok(!d.querySelector('#main .teacher-panel'), 'no presenter notes on the page');
     ok(d.querySelectorAll('#main .student-panel li').length === C.explore[sec.id].length, 'student tasks are listed');
     ok(textClean(d.getElementById('main')), 'no broken text on the page');
     var sims = App.live.sims.slice();
@@ -451,12 +448,8 @@ async function main() {
   /* ---------- modes, text size, smartboard ---------- */
   group = 'Modes';
   App.show('laws');
-  var tpanel = d.querySelector('#main .teacher-panel'), spanel = d.querySelector('#main .student-panel');
-  click(w, d.getElementById('modeStudent'));
-  ok(d.body.classList.contains('mode-student') && w.getComputedStyle(tpanel).display === 'none' && w.getComputedStyle(spanel).display !== 'none', 'Explore mode hides the presenter notes and shows the tasks');
-  click(w, d.getElementById('modeTeacher'));
-  ok(d.body.classList.contains('mode-teacher') && w.getComputedStyle(tpanel).display !== 'none' && w.getComputedStyle(spanel).display === 'none', 'Present mode shows the presenter notes');
-  var ph = tpanel.querySelector('.panel-head'); click(w, ph); ok(tpanel.querySelector('.panel-body').hidden, 'the teacher guide can be folded away'); click(w, ph);
+  var spanel = d.querySelector('#main .student-panel');
+  ok(d.body.classList.contains('mode-student') && !d.getElementById('modeTeacher') && !d.getElementById('modeStudent') && w.getComputedStyle(spanel).display !== 'none', 'one mode only: the tasks are shown and there is no mode switch');
   var ts = d.getElementById('textSize'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '1' && /large/.test(ts.textContent), 'Text size → large'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '2', 'Text size → extra large'); click(w, ts); ok(d.documentElement.getAttribute('data-size') === '0', 'Text size → back to normal');
   var fb = d.getElementById('fullBtn'); click(w, fb); ok(d.body.classList.contains('board') && /Leave/.test(fb.textContent), 'Smartboard button switches the large layout on'); click(w, fb); ok(!d.body.classList.contains('board'), '…and off');
   click(w, d.getElementById('menuBtn')); ok(d.body.classList.contains('nav-open'), 'Topics button opens the list'); click(w, d.getElementById('navClose')); ok(!d.body.classList.contains('nav-open'), '…and the ✕ closes it');
@@ -469,27 +462,11 @@ async function main() {
   var pg = d.querySelectorAll('#main .pager a'); ok(pg.length === 2 && pg[0].getAttribute('href') === '#/spherical' && pg[1].getAttribute('href') === '#/beams', 'Previous and Next buttons point to the neighbouring topics');
   w.location.hash = '#/nonsense'; await wait(30); ok(/Start here/.test(d.querySelector('#main h1').textContent), 'an unknown address falls back to the start page');
 
-  /* ---------- guided lesson ---------- */
-  group = '40-minute lesson';
-  ok(C.plan.reduce(function (a, p) { return a + p.min; }, 0) === 40, 'the ten stops add up to 40 minutes');
-  click(w, d.getElementById('startLesson')); await wait(30);
-  var bar = d.getElementById('lessonBar');
-  ok(!bar.hidden && /Stop 1 of 10/.test(bar.textContent), 'Start shows the lesson bar at stop 1');
-  await wait(2200);
-  ok(/00:0[12]/.test(d.getElementById('lessonClock').textContent), 'the timer runs (' + d.getElementById('lessonClock').textContent + ')');
-  click(w, d.getElementById('lessonPause')); var t1 = d.getElementById('lessonClock').textContent; await wait(1300);
-  ok(d.getElementById('lessonClock').textContent === t1 && /Start timer/.test(d.getElementById('lessonPause').textContent), 'Pause stops the timer');
-  click(w, d.getElementById('lessonPause'));
-  for (var pi = 1; pi < C.plan.length; pi++) {
-    click(w, d.getElementById('lessonNext')); await wait(25);
-    ok(new RegExp('Stop ' + (pi + 1) + ' of 10').test(bar.textContent) && d.querySelector('#nav .active').getAttribute('data-sec') === C.plan[pi].sec, 'Next goes to stop ' + (pi + 1) + ': ' + C.plan[pi].title);
-  }
-  click(w, d.getElementById('lessonPrev')); await wait(25); ok(/Stop 9 of 10/.test(bar.textContent), 'Back goes to the previous stop');
-  w.location.hash = '#/plane'; await wait(30); ok(!d.getElementById('lessonHere').hidden, 'leaving the stop shows a “Go to this stop” button');
-  click(w, d.getElementById('lessonHere')); await wait(30); ok(d.querySelector('#nav .active').getAttribute('data-sec') === C.plan[8].sec, '…which returns to it');
-  click(w, d.getElementById('lessonNext')); await wait(25); ok(/Finish/.test(d.getElementById('lessonNext').textContent), 'the last stop offers Finish');
-  click(w, d.getElementById('lessonNext')); await wait(25); ok(bar.hidden, 'Finish closes the lesson bar');
-  click(w, d.querySelector('#main .block-plan .btn-primary')); await wait(25); click(w, d.getElementById('lessonEnd')); ok(bar.hidden, 'the ✕ End button also closes it');
+  /* ---------- the timed lesson is gone ---------- */
+  group = 'No timed lesson';
+  App.show('home');
+  ok(!d.getElementById('lessonBar') && !d.getElementById('startLesson') && !d.querySelector('#main .block-plan .btn-primary') && !/40-minute/.test(d.getElementById('app').textContent), 'the 40-minute lesson bar, its buttons and its table are not on the page');
+  ok(!!d.querySelector('#main .hero a[href="../index.html"]') && d.querySelector('.lab-link').getAttribute('href') === '../index.html', 'the start page and the sidebar link back to the light experiments');
 
   /* ---------- progress and saving ---------- */
   group = 'Progress';

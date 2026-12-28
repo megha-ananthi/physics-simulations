@@ -1,6 +1,6 @@
 /*
- * script.js — the page itself: navigation, teacher / student modes, smartboard
- * full screen, progress tracker, the 40-minute guided lesson, prediction
+ * script.js — the page itself: navigation, smartboard full screen, progress
+ * tracker, prediction
  * activities, virtual experiments and the quiz.
  *
  * The physics is in js/optics.js, the diagrams in js/simulations.js and all
@@ -34,7 +34,7 @@
 
   /* ------------------------------------------------------------------ saved state (this browser only) */
   var KEY = 'light-mirrors-lenses-v1';
-  var store = { mode: 'teacher', size: 0, done: {}, visited: {}, best: {} };
+  var store = { mode: 'student', size: 0, done: {}, visited: {}, best: {} };
   (function load() {
     try {
       var raw = window.localStorage.getItem(KEY);
@@ -132,30 +132,13 @@
     var d = el('div', { class: 'hero' }, host);
     el('div', { class: 'hero-kicker' }, d, 'Science Lab · Light');
     el('h1', { class: 'hero-title' }, d, 'Light: Mirrors and Lenses');
-    el('p', { class: 'hero-sub' }, d, 'An interactive simulation for the classroom smartboard. Move the light, the mirrors and the lenses, and see how images are formed.');
+    el('p', { class: 'hero-sub' }, d, 'Ray diagrams you can drag, with notes and two quizzes. Move the light, the mirrors and the lenses, and see how images are formed.');
     var row = el('div', { class: 'hero-actions' }, d);
-    var start = el('button', { type: 'button', class: 'btn btn-primary btn-big', id: 'startLesson' }, row, '▶ Start the 40-minute lesson');
-    start.addEventListener('click', function () { lesson.start(); });
-    var ex = el('a', { class: 'btn btn-soft btn-big', href: '#/light' }, row, 'Explore the topics freely');
-    ex.addEventListener('click', function () { setMode('student'); });
+    el('a', { class: 'btn btn-primary btn-big', href: '#/light' }, row, 'Explore the topics');
+    el('a', { class: 'btn btn-soft btn-big', href: '../index.html' }, row, 'Open the 3D experiments');
   };
 
-  build.plan = function (b, host) {
-    el('h2', { class: 'block-h' }, host, 'The 40-minute guided lesson');
-    el('p', { class: 'para' }, host, 'Ten stops. A bar at the top shows the stop, the suggested time and a timer. The other pages are for extra periods, revision and self-study.');
-    var wrap = el('div', { class: 'table-wrap' }, host), t = el('table', { class: 'data plan-table' }, wrap);
-    var tr = el('tr', {}, el('thead', {}, t)); ['Stop', 'Minutes', 'Topic', 'What to do', ''].forEach(function (h) { el('th', { scope: 'col' }, tr, h); });
-    var tb = el('tbody', {}, t), acc = 0;
-    C.plan.forEach(function (p, i) {
-      var r = el('tr', {}, tb);
-      el('td', {}, r, String(i + 1)); el('td', {}, r, acc + '–' + (acc + p.min)); acc += p.min;
-      el('th', { scope: 'row' }, r, p.title); el('td', {}, r, p.what);
-      var go = el('a', { class: 'btn btn-chip', href: '#/' + p.sec }, el('td', {}, r), 'Open');
-      go.setAttribute('aria-label', 'Open ' + p.title);
-    });
-    var btn = el('button', { type: 'button', class: 'btn btn-primary btn-big' }, host, '▶ Start the 40-minute lesson');
-    btn.addEventListener('click', function () { lesson.start(); });
-  };
+  build.plan = function () { /* the timed lesson plan was removed at the owner's request */ };
 
   /* A simulation. It counts as "done" the first time someone touches it. */
   build.sim = function (b, host) {
@@ -456,6 +439,7 @@
 
   /* ------------------------------------------------------------------ teacher guide and student tasks */
   function teacherPanel(sec, host) {
+    return;   /* presenter notes were removed at the owner's request; the text stays in content.js */
     var t = sec.teacher; if (!t) { return; }
     var d = el('section', { class: 'teacher-panel only-teacher', 'aria-label': 'Presenter notes' }, host);
     var head = el('button', { type: 'button', class: 'panel-head', 'aria-expanded': 'true' }, d, '<span>Presenter notes</span><span class="panel-time">⏱ ' + t.time + '</span><span class="panel-toggle">Hide</span>');
@@ -527,12 +511,11 @@
   }
 
   /* ------------------------------------------------------------------ modes, text size, full screen */
-  function setMode(m) {
-    store.mode = m === 'student' ? 'student' : 'teacher'; save();
-    document.body.classList.toggle('mode-teacher', store.mode === 'teacher');
-    document.body.classList.toggle('mode-student', store.mode === 'student');
-    $('modeTeacher').classList.toggle('on', store.mode === 'teacher'); $('modeTeacher').setAttribute('aria-pressed', store.mode === 'teacher' ? 'true' : 'false');
-    $('modeStudent').classList.toggle('on', store.mode === 'student'); $('modeStudent').setAttribute('aria-pressed', store.mode === 'student' ? 'true' : 'false');
+  function setMode() {
+    /* one mode only: the page always shows the tasks to try */
+    store.mode = 'student';
+    document.body.classList.remove('mode-teacher');
+    document.body.classList.add('mode-student');
   }
   function setSize(n) {
     store.size = ((n % 3) + 3) % 3; save();
@@ -555,51 +538,10 @@
   }
   function onFsChange() { if (!fsElement() && document.body.classList.contains('board')) { setBoard(false); } }
 
-  /* ------------------------------------------------------------------ the 40-minute guided lesson */
-  var lesson = { active: false, i: 0, total: 0, step: 0, running: false, timer: null };
-  lesson.start = function () {
-    lesson.active = true; lesson.i = 0; lesson.total = 0; lesson.step = 0; lesson.running = true;
-    setMode('teacher');
-    lesson.tick(true);
-    go(C.plan[0].sec);
-    lesson.sync();
-  };
-  lesson.stop = function () { lesson.active = false; lesson.running = false; if (lesson.timer) { clearInterval(lesson.timer); lesson.timer = null; } lesson.sync(); };
-  lesson.tick = function (startOnly) {
-    if (lesson.timer) { clearInterval(lesson.timer); }
-    lesson.timer = setInterval(function () { if (lesson.active && lesson.running) { lesson.total += 1; lesson.step += 1; lesson.paint(); } }, 1000);
-    if (!startOnly) { lesson.paint(); }
-  };
-  lesson.goto = function (i) {
-    lesson.i = Math.max(0, Math.min(C.plan.length - 1, i)); lesson.step = 0;
-    go(C.plan[lesson.i].sec); lesson.sync();
-  };
-  lesson.paint = function () {
-    var p = C.plan[lesson.i], over = lesson.step > p.min * 60;
-    $('lessonClock').textContent = clock(lesson.step) + ' / ' + pad(p.min) + ':00';
-    $('lessonTotal').textContent = 'Lesson ' + clock(lesson.total) + ' / 40:00';
-    $('lessonBar').classList.toggle('over', over);
-    $('lessonPause').textContent = lesson.running ? '❚❚ Pause timer' : '▶ Start timer';
-    $('lessonPause').setAttribute('aria-pressed', lesson.running ? 'false' : 'true');
-  };
-  lesson.sync = function () {
-    var bar = $('lessonBar');
-    bar.hidden = !lesson.active;
-    document.body.classList.toggle('lesson-on', lesson.active);
-    if (!lesson.active) { return; }
-    var p = C.plan[lesson.i];
-    $('lessonStop').textContent = 'Stop ' + (lesson.i + 1) + ' of ' + C.plan.length;
-    $('lessonTitle').textContent = p.title + ' · ' + p.min + ' min';
-    $('lessonWhat').textContent = p.what;
-    $('lessonPrev').disabled = lesson.i === 0;
-    $('lessonNext').textContent = lesson.i === C.plan.length - 1 ? 'Finish ✓' : 'Next stop ▶';
-    $('lessonHere').hidden = current === p.sec;
-    lesson.paint();
-  };
+  /* The 40-minute guided lesson was removed at the owner's request. A stub keeps old calls harmless. */
+  var lesson = { active: false, start: function () {}, stop: function () {}, sync: function () {}, paint: function () {} };
 
   /* ------------------------------------------------------------------ wiring */
-  $('modeTeacher').addEventListener('click', function () { setMode('teacher'); });
-  $('modeStudent').addEventListener('click', function () { setMode('student'); });
   $('textSize').addEventListener('click', function () { setSize(store.size + 1); });
   $('fullBtn').addEventListener('click', toggleBoard);
   $('menuBtn').addEventListener('click', function () { document.body.classList.toggle('nav-open'); });
@@ -609,11 +551,6 @@
     if (!ok) { return; }
     store.done = {}; store.visited = {}; store.best = {}; save(); show(current);
   });
-  $('lessonPrev').addEventListener('click', function () { lesson.goto(lesson.i - 1); });
-  $('lessonNext').addEventListener('click', function () { if (lesson.i === C.plan.length - 1) { lesson.stop(); go('home'); } else { lesson.goto(lesson.i + 1); } });
-  $('lessonPause').addEventListener('click', function () { lesson.running = !lesson.running; lesson.paint(); });
-  $('lessonEnd').addEventListener('click', function () { lesson.stop(); });
-  $('lessonHere').addEventListener('click', function () { go(C.plan[lesson.i].sec); });
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
   window.addEventListener('hashchange', route);

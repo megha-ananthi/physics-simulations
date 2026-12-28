@@ -63,14 +63,20 @@ physics-simulations/
 │   │   ├── wind.html               # Tabs: balloon race, sea & land breeze, fast air = low pressure, roofs
 │   │   ├── storms-lightning.html   # Tabs: storm engine (cycle), charging the cloud, lightning conductor, stay safe
 │   │   └── cyclone.html            # Tabs: build a cyclone (Earth rotation on/off), inside the eye, landfall
-│   └── light/                      # "Light: Mirrors and Lenses" module (SVG, light theme, several files)
-│       ├── index.html              # Single page: sidebar of 16 sections, Present/Explore modes, guided lesson bar
-│       ├── style.css               # All styles of the module
-│       ├── script.js               # Navigation, modes, progress, guided lesson, quiz, experiments
-│       ├── js/optics.js            # Physics engine: reflection, mirror and lens formulas, Snell's law
-│       ├── js/simulations.js       # The SVG simulations and widgets
-│       ├── js/content.js           # All the words: sections, presenter notes, experiments, question bank
-│       └── tests/                  # tests.html (physics checks in the browser) + optional node tests
+│   └── light/                      # "Light: Mirrors and Lenses" module (3D experiments, one folder each)
+│       ├── index.html              # Module hub: plain HTML cards (uses shared/lab.css)
+│       ├── shared/                 # ES modules shared by the 3D experiments
+│       │   ├── lab.js, lab.css     # Page skeleton, renderer (two passes + stencil), views, drag, UI helpers
+│       │   ├── optics.js           # Physics: mirror and lens formulas, point maps, exact reflection, numericals solver
+│       │   ├── props.js            # Apparatus: mirrors, lenses, bench scale, toy/candle/arrow, screen, torch, comb, protractor
+│       │   ├── imaging.js          # ImageClone (what you see in a mirror / lens) and ScreenImage (real image on a screen)
+│       │   ├── rays.js, station.js # Ray rods; one mirror or lens + object + image + ray diagram
+│       │   ├── beams.js, sun.js    # Torch-and-comb beam table; the two sunlight experiments
+│       │   └── tests/              # optics-tests.mjs (node, no packages) + render/ (headless picture checks)
+│       ├── spoon/ side-view/ mirror-images/ laws-of-reflection/ same-plane/ beams-mirrors/ sun-mirror/
+│       ├── water-drop/ lens-images/ beams-lenses/ sun-lens/ image-on-screen/ numericals/
+│       │                           # each: index.html (shell + import map) + main.js
+│       └── explorer/               # The earlier one-page SVG module (index.html, style.css, script.js, js/, tests/)
 ├── CLAUDE.md                       # This file — AI agent context
 ├── README.md                       # Human-readable project docs
 └── .claude/
@@ -355,28 +361,85 @@ Predict → Observe → Explain bars, a 3-question challenge per page (4 on stor
 
 ## "Light: Mirrors and Lenses" Module (`experiments/light/`)
 
-One page with 16 sections (light, reflection, the laws of reflection, plane and spherical mirrors, lenses, real and
-virtual images, applications, five virtual experiments, an exit quiz and a full assessment). It was built as a
-stand-alone site and added as its own folder, so it differs from the other modules:
+Rebuilt on owner request (Dec 2026) as **3D experiments, one folder each**, plus a numericals folder. The module's
+`index.html` is a plain-HTML hub. The earlier one-page SVG site lives on in `explorer/`.
+
+### The 3D experiments
+Folder → what it is → the activity of the school chapter it follows (developer note only; see the branding rule):
+
+| Folder | Page | Activity |
+|---|---|---|
+| `spoon/` | Your Face in a Spoon | 10.1 |
+| `side-view/` | Concave or Convex? | 10.2 |
+| `mirror-images/` | Images in Mirrors (plane, concave, convex; ray diagram) | 10.3 |
+| `laws-of-reflection/` | The Laws of Reflection (protractor, table of i and r) | 10.4 |
+| `same-plane/` | Bend the Paper (second law) | 10.5 |
+| `beams-mirrors/` | Parallel Beams on Mirrors | 10.6 |
+| `sun-mirror/` | Burning Paper with a Mirror | 10.7 |
+| `water-drop/` | A Water Drop Lens (+ magnifying glass) | 10.8 |
+| `lens-images/` | Looking Through Lenses (ray diagram) | 10.9 |
+| `beams-lenses/` | Parallel Beams through Lenses | 10.10 |
+| `sun-lens/` | Burning Paper with a Lens | 10.11 |
+| `image-on-screen/` | Catch the Image on a Screen (enrichment) | — |
+| `numericals/` | Mirror Formula and Numericals (enrichment) | — |
+
+- **Branding rule applied**: pages say "Experiment 1 … 12", never the book's activity, figure or chapter numbers, and
+  no grade or syllabus names. Parts beyond the chapter (P, F, C, ray diagrams, formulas) carry an "Enrichment" badge.
+  There are **no presenter notes and no timed lesson** (owner request).
+- **Each page** is `index.html` (shell: `../shared/lab.css`, the usual Three.js import map, `<script type="module"
+  src="main.js">`) + `main.js`. `createLab(cfg)` in `shared/lab.js` builds the whole page: top bar, 3D stage with
+  HUD / camera-view buttons / hint, side panel of control cards, cards below ("Try this", findings, questions), and
+  the renderer. UI helpers: `lab.ui.card / slider / seg / toggle / button / note`, `lab.hud.row / set`,
+  `lab.below.card / steps / table / question`, `lab.addView`, `lab.label` (CSS2D), `lab.draggable`.
+- **Units and frame**: 1 scene unit = 1 cm. For a mirror or lens ("station"), the pole / optical centre is the
+  origin, the principal axis is x, light travels towards +x: the New Cartesian sign convention is the coordinate
+  system (object at x = u < 0, concave f < 0, convex mirror f > 0). The object stands on a thin rider so that an
+  inverted image below the axis stays visible; the scale is a rail exactly under the axis (no parallax in side view).
+- **How a mirror image is drawn** (`shared/imaging.js`, `lab.render`): pass 1 draws the room; the face of each
+  mirror / lens writes its own number into the **stencil buffer** (`faceMat`), and every other opaque material
+  resets it (`worldMat`, applied automatically by `lab.prepare()`). Pass 2 clears depth and draws `lab.imageScene`
+  only where the stencil matches (`imageMat`). `ImageClone` is a copy of the object whose vertices are moved, on the
+  CPU, with the paraxial point map (`mapMirrorPoint` / `mapLensPoint`). So the image has the right place, size,
+  orientation and left-right swap from any viewpoint, and things in front of the mirror still hide it. A second,
+  see-through `ImageClone` ("ghost", uniform magnification) marks where the image is for the ray diagram.
+  The renderer needs `stencil: true` (not the default since Three.js r163).
+- **Ray diagrams** (`shared/station.js`): rays from the tip of the object are drawn as rods in the scene and grow
+  from their start; every reflected / refracted ray is aimed at the image point, so they meet exactly where the
+  formula says. Dashed rods are backward extensions to a virtual image.
+- **Real image on a screen** (`ScreenImage`): the object is photographed into a render target (layer 5) and that
+  picture is placed on the screen, inverted and scaled, with a blur that grows as the screen leaves the image.
+- **Beam experiments** (`shared/beams.js`): the paper is the plane y = 0; light shows as streaks on the paper plus
+  faint upright sheets. Mirror beams use exact reflection from a circle (`reflectFromMirror2D`); lens beams use
+  the ideal thin lens (`refractThinLens2D`).
+- **Protractor**: drawn on a canvas in `props.js` (`protractorTexture`), one tick per degree, both scales. No image
+  files anywhere in the module.
+- **Numericals**: `solveMirror()` in `optics.js` returns the answer and the worked steps (with the fraction step
+  written out); `numericals/main.js` adds the sign reasoning, the signed scale and dimension lines for u, v and f.
+- **Tests**: `node experiments/light/shared/tests/optics-tests.mjs` (physics, no packages, Node 22+);
+  `shared/tests/render/` draws every page off-screen and presses every control (see its README; packages are
+  installed outside the repo). Test hooks: `window.LIGHT3D` (the lab) and one object per page (`MIRRORS`, `LENSES`,
+  `SCREEN`, `NUM`, `LAWS`, `PLANE`, `BEAMS`, `LBEAMS`, `SUN`, `DROP`, `SPOON`, `SIDE`).
+- **Not seen in a real browser at build time**: the build environment's browser has no WebGL. Pictures were
+  checked from the off-screen WebGL 1 renders (Three.js r162); r164 was only build-checked without WebGL.
+- **Home card**: class `optics`, colour `--color-optics: #DB8F00` in `css/style.css`; the pages use the same accent.
+
+### The ray diagram explorer (`experiments/light/explorer/`)
+The earlier one-page module: 16 sections (light, reflection, the laws of reflection, plane and spherical mirrors,
+lenses, real and virtual images, applications, five flat virtual experiments, an exit quiz and a full assessment).
 
 - **Several plain files, no ES modules**: `index.html` loads `js/optics.js`, `js/simulations.js`, `js/content.js`
   and `script.js` with ordinary `<script src>` tags, in that order. No CDN, no fonts, no images; it works offline.
-- **SVG, not Canvas or Three.js**. Ray diagrams use the thin (paraxial) model so the rays meet exactly at the image
-  given by the formula; the parallel-beam and refraction sims trace each ray exactly.
-- **Navigation** is by URL hash (`index.html#/laws`). The sidebar has a "Back to Lab" link to `../../index.html`.
-- **Modes**: "Present" shows presenter notes (questions to ask, timings); "Explore" shows tasks to try. Internally
-  these are still `mode-teacher` / `mode-student` and `sec.teacher` in `content.js` — the names a visitor sees were
-  changed to follow the branding rule. A "Start the 40-minute lesson" button runs a timed bar through ten stops.
-- **Branding rule applied**: no grade or class labels, no chapter, figure or activity numbers, no syllabus names in
-  any visible text. Parts that go further (pole, focus, ray diagrams, formulas, refraction) carry an "Enrichment"
-  badge. Keep new text in `js/content.js` to the same rule.
+- **SVG**. Ray diagrams use the thin (paraxial) model so the rays meet exactly at the image given by the formula;
+  the parallel-beam and refraction sims trace each ray exactly.
+- **Navigation** is by URL hash (`explorer/index.html#/laws`). The sidebar links back to the module hub.
+- **One mode only**: the presenter notes ("Present" mode) and the timed 40-minute lesson bar were removed on owner
+  request. The page always runs as `mode-student` and shows the tasks to try. The presenter text is still in
+  `js/content.js` (`sec.teacher`, `plan`) but is not rendered; `teacherPanel()` and `build.plan` are no-ops.
 - **Progress** is kept in `localStorage` key `light-mirrors-lenses-v1`.
-- **Home card**: class `optics`, colour `--color-optics: #DB8F00` in `css/style.css`.
-- **Tests**: `node experiments/light/tests/optics-tests.js` (physics, no dependencies) and
-  `experiments/light/tests/ui-tests.node.js` (presses every control in jsdom; install jsdom *outside* the repo and
-  point `NODE_PATH` at it — the repo itself stays free of `package.json`). `tests/tests.html` runs the physics checks
-  in a browser and is linked from the module's first page. Run both after any change to the module.
-- Test hook: `window.LightApp` (`go`, `show`, `lesson`, `quiz`, `setMode`, ...).
+- **Tests**: `node experiments/light/explorer/tests/optics-tests.js` (physics, no dependencies) and
+  `experiments/light/explorer/tests/ui-tests.node.js` (presses every control in jsdom; install jsdom *outside* the
+  repo and point `NODE_PATH` at it). `explorer/tests/tests.html` runs the physics checks in a browser.
+  Test hook: `window.LightApp`.
 
 ## How to Add a New Experiment
 

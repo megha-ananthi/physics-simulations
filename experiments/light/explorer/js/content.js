@@ -30,7 +30,7 @@
   var sections = [];
 
   sections.push({
-    id: 'home', num: '', title: 'Start here: lesson plan', short: 'Start here', color: 'navy',
+    id: 'home', num: '', title: 'Start here', short: 'Start here', color: 'navy',
     objectives: [],
     teacher: {
       time: '2 min',
@@ -41,17 +41,16 @@
     },
     blocks: [
       { t: 'hero' },
-      { t: 'h', text: 'By the end of this lesson, you can…' },
+      { t: 'h', text: 'After these topics, you can…' },
       { t: 'key', items: ['Explain how we see things.', 'State the two laws of reflection.', 'Describe the image formed by a plane mirror.', 'Tell a concave mirror from a convex mirror.', 'Say how the image in a curved mirror changes with distance.', 'Tell a convex lens from a concave lens.', 'Tell a real image from a virtual image.', 'Explain where each mirror or lens is used, and why.'] },
       { t: 'h', text: 'A puzzle to begin' },
       { t: 'p', html: 'Meena visited a science centre. In one mirror her face looked very <b>large</b>. Her brother, standing a little farther away, looked <b>upside down</b>. In another mirror she saw a <b>tiny</b> Meena. A guide smiled: “These are not plane mirrors. They are curved mirrors.” How can a mirror do that? Let us find out.' },
-      { t: 'plan' },
       { t: 'h', text: 'How to use this website' },
       { t: 'cards', items: [
         { title: 'Predict first', text: 'Each topic begins with a question. Guess first, then test your guess in the simulation.' },
         { title: 'Drag and explore', text: 'Drag anything with a round handle. Sliders do the same job. “Reset experiment” puts everything back.' },
         { title: 'Step-by-step', text: 'Most simulations can build the diagram one step at a time with a short explanation.' },
-        { title: 'Two modes', text: 'Present mode shows presenter notes with questions to ask. Explore mode shows tasks to try on your own.' }
+        { title: 'Tasks to try', text: 'Each topic ends with a short list of things to try. Tick them off as you go.' }
       ] },
       { t: 'h', text: 'Colour code in every diagram' },
       { t: 'legend' },
